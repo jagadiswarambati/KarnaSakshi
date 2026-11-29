@@ -1,0 +1,126 @@
+:root {
+  color-scheme: dark;
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-latin-body);
+  font-size: var(--step-0);
+  line-height: var(--lh-latin-body);
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-latin-display);
+  line-height: var(--lh-latin-display);
+  font-variation-settings: "SOFT" 50;
+}
+
+[lang="hi"] {
+  font-family: var(--font-hi-body);
+  line-height: var(--lh-hi-body);
+}
+
+[lang="hi"] h1,
+[lang="hi"] h2,
+[lang="hi"] h3,
+[lang="hi"] .font-display {
+  font-family: var(--font-hi-display);
+  line-height: var(--lh-hi-display);
+}
+
+/* Always keep a 3 px focus ring in --focus with 2 px offset */
+:focus-visible {
+  outline: 3px solid var(--focus) !important;
+  outline-offset: 2px !important;
+}
+
+/* Skip links: off-screen until keyboard focus */
+.skip-links {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  pointer-events: none;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--r-sm);
+  background-color: var(--saffron);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.skip-link:focus {
+  position: static;
+}
+
+/* Surface panel helper so high-contrast mode enforces 2 px solid borders */
+.ks-panel {
+  background-color: var(--surface);
+  border: var(--surface-border-width) solid var(--surface-border-color);
+  border-radius: var(--r-md);
+}
+
+.khata-slip {
+  background-color: var(--raised);
+  border: var(--surface-border-width) solid var(--surface-border-color);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 27px,
+    rgba(245, 238, 220, 0.08) 28px
+  );
+}
+
+.stripe-difference {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(243, 201, 105, 0.14),
+    rgba(243, 201, 105, 0.14) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+/* Persistent badge positioning: top safe area on mobile, bottom-left on desktop */
+.ks-badge-shell {
+  position: fixed;
+  z-index: 60;
+  top: max(0.5rem, env(safe-area-inset-top));
+  left: 0.75rem;
+}
+
+@media (min-width: 900px) {
+  .ks-badge-shell {
+    top: auto;
+    bottom: 1rem;
+    left: 1rem;
+  }
+}
+
+/* Respect OS reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
