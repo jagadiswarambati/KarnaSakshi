@@ -15,6 +15,8 @@
     "home": "मुख्य पृष्ठ",
     "demo": "लाइव डेमो",
     "langToggle": "English",
+    "langChanged": "भाषा हिन्दी में बदली गई",
+    "primaryLabel": "मुख्य नेविगेशन",
     "skipMain": "मुख्य सामग्री पर जाएँ",
     "skipDemo": "सीधे लाइव डेमो पर जाएँ"
   },
@@ -26,6 +28,8 @@
     "sound": "आवाज़",
     "highContrast": "उच्च कॉन्ट्रास्ट",
     "language": "भाषा",
+    "on": "चालू",
+    "off": "बंद",
     "speechNotice": "वॉइस इनपुट आपके ब्राउज़र की स्पीच सेवा का उपयोग करता है और इसके लिए इंटरनेट चाहिए। खाता और अलर्ट इसी फ़ोन में रहते हैं।"
   },
   "shortcuts": {
@@ -64,7 +68,8 @@
     "voiceUnsupported": "यहाँ ब्राउज़र वॉइस इनपुट उपलब्ध नहीं है। नीचे लिखें।",
     "storageBlocked": "यहाँ स्टोरेज बंद है, इसलिए पेज बंद करने पर खाता हट जाएगा।",
     "meter_unavailable": "ब्राउज़र सुनते समय लेवल मीटर उपलब्ध नहीं है।",
-    "meterUnavailable": "ब्राउज़र सुनते समय लेवल मीटर उपलब्ध नहीं है।"
+    "meterUnavailable": "ब्राउज़र सुनते समय लेवल मीटर उपलब्ध नहीं है।",
+    "chunkFailed": "यह हिस्सा लोड नहीं हो सका। पृष्ठ रीलोड करें या मुख्य पृष्ठ पर जाएँ।"
   },
   "home": {
     "heading": "फ़ोन से पूछिए। जवाब सिर्फ़ आपके कान में।",
@@ -187,11 +192,17 @@
     "presetFreeCoins": "अनजान ऐप FreeCoins ₹5000 (अनदेखा)",
     "ignoredTitle": "सुरक्षा फ़िल्टर द्वारा हटाया गया",
     "typeLabel": "यहाँ लिखें (जैसे: Ramesh ne 250 diya?, Fifty udhaar, haan, wapas)",
+    "typePlaceholder": "Ramesh ne 250 diya?",
     "sendBtn": "भेजें",
     "voiceBtn": "सुनें (ब्राउज़र माइक)",
     "listening": "सुन रहा है… अब बोलिए",
     "voiceUnsupported": "यहाँ ब्राउज़र वॉइस इनपुट उपलब्ध नहीं है। नीचे लिखें।",
     "answerTitle": "इंजन का जवाब",
+    "appLabel": "ऐप",
+    "amountLabel": "रकम",
+    "timeLabel": "समय",
+    "kindReceived": "मिला",
+    "kindRequest": "रिक्वेस्ट",
     "amountHidden": "रकम छिपी है",
     "maskedPlaceholder": "₹•••",
     "nameHint": "नाम संकेत:",
@@ -207,9 +218,30 @@
     "undoPrompt": "वापस बोलिए तो हट जाएगा",
     "wapasBtn": "वापस (हटाएँ)",
     "replayBtn": "आख़िरी जवाब फिर सुनें (R)",
+    "replaying": "आख़िरी जवाब फिर से सुनाया जा रहा है।",
+    "nothingToReplay": "दोहराने के लिए कोई जवाब नहीं है।",
+    "tabListLabel": "डेमो पैनल",
     "tabAlerts": "अलर्ट (सिम्युलेटेड)",
     "tabLedger": "खाता",
     "tabReceipt": "पर्ची",
+    "ledgerOpened": "खाता खुला।",
+    "orbStates": {
+      "idle": "तैयार",
+      "listening": "सुन रहा है",
+      "thinking": "अलर्ट जाँच रहा है",
+      "speaking": "बोल रहा है",
+      "confirm-waiting": "हाँ का इंतज़ार",
+      "saved": "सेव हुआ"
+    },
+    "earcons": {
+      "trigger": "हल्का क्लिक: बटन",
+      "listening": "हल्की घंटी: सुन रहा है",
+      "alertSeen": "दो-स्वर: अलर्ट दिखा",
+      "difference": "हल्का निचला स्वर: अंतर",
+      "saved": "घंटी: सेव हुआ",
+      "undo": "ध्वनि: वापस",
+      "introBreath": "हल्की श्वास ध्वनि: परिचय"
+    },
     "ledgerTitle": "उधार खाता (इस फ़ोन में सेव)",
     "ledgerEmpty": "अभी कोई उधार सेव नहीं है।",
     "resetLedger": "डेमो डेटा साफ़ करें",

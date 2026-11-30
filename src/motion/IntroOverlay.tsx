@@ -1,33 +1,34 @@
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createEarconAdapter } from '../audio/earcons.ts';
 import { LogoMark } from '../brand/LogoMark.tsx';
 import { useAnnounce } from '../components/LiveRegion.tsx';
+import { INTRO_MAX_MS } from '../config.ts';
 import { useSettings } from '../engine/settings.tsx';
 import type { Catalogue } from '../i18n/index.ts';
-import { SplitText, ensureMotionTokens } from './tokens.ts';
 
 interface IntroOverlayProps {
   t: Catalogue;
 }
 
 const WAVE_PATH = 'M10 60 L35 60 L48 35 L62 85 L76 42 L88 60 L110 60';
-const EAR_OUTLINE_PATH =
-  'M68 20 C44 14 26 32 28 56 c1 18 10 24 14 36 c3 9 15 10 20 2';
 
 /**
  * Non-blocking intro preloader (2.8 s max budget).
  * Content stays interactive beneath; skippable by button, click, key, scroll, or Esc.
  * Skipped on return visits (ks:intro-seen) with a quick 300 ms logo fade.
+ * GSAP timeline is dynamically imported only on first motion-enabled visit so /demo
+ * and initial paint pay zero GSAP bundle cost.
  */
 export function IntroOverlay({ t }: IntroOverlayProps) {
   const { calm, mute, introSeen, markIntroSeen } = useSettings();
   const announce = useAnnounce();
   const [visible, setVisible] = useState(true);
+  const [fading, setFading] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
-  const skipBtnRef = useRef<HTMLButtonElement>(null);
   const skippedRef = useRef(false);
+  const cleanupRef = useRef<(() => void) | null>(null);
+  const timersRef = useRef<number[]>([]);
+  const earconAdapterRef = useRef<ReturnType<typeof createEarconAdapter> | null>(null);
   const startedAtRef = useRef(
     typeof performance !== 'undefined' ? performance.now() : 0
   );
@@ -37,7 +38,16 @@ export function IntroOverlay({ t }: IntroOverlayProps) {
     (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
   const isCalmOrReduced = calm || reduced;
 
-  const finishIntro = () => {
+  const scheduleTimer = useCallback((fn: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      timersRef.current = timersRef.current.filter((tId) => tId !== id);
+      fn();
+    }, ms);
+    timersRef.current.push(id);
+    return id;
+  }, []);
+
+  const finishIntro = useCallback(() => {
     if (skippedRef.current) return;
     skippedRef.current = true;
     markIntroSeen();
@@ -47,160 +57,97 @@ export function IntroOverlay({ t }: IntroOverlayProps) {
       console.info(`[KarnaSakshi] intro completed in ${elapsed} ms`);
     }
     setVisible(false);
-  };
+  }, [markIntroSeen]);
 
-  const skipNow = () => {
+  const skipNow = useCallback(() => {
     if (skippedRef.current) return;
-    const el = overlayRef.current;
-    if (!el || isCalmOrReduced) {
+    cleanupRef.current?.();
+    cleanupRef.current = null;
+    if (isCalmOrReduced) {
       finishIntro();
       return;
     }
-    gsap.killTweensOf(el);
-    gsap.to(el, {
-      opacity: 0,
-      duration: 0.2,
-      ease: 'power3.out',
-      onComplete: finishIntro,
-    });
-  };
+    setFading(true);
+    scheduleTimer(finishIntro, 200);
+  }, [finishIntro, isCalmOrReduced, scheduleTimer]);
 
   useEffect(() => {
     announce(t.intro.announced);
   }, [announce, t.intro.announced]);
 
   useEffect(() => {
-    if (!visible) return;
-    const onKey = () => skipNow();
-    const onWheel = () => skipNow();
-    const onTouch = () => skipNow();
-    const onScroll = () => skipNow();
-    window.addEventListener('keydown', onKey, { once: true });
-    window.addEventListener('wheel', onWheel, { passive: true, once: true });
-    window.addEventListener('touchstart', onTouch, { passive: true, once: true });
-    window.addEventListener('scroll', onScroll, { passive: true, once: true });
     return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('touchstart', onTouch);
-      window.removeEventListener('scroll', onScroll);
+      for (const id of timersRef.current) window.clearTimeout(id);
+      timersRef.current = [];
+      cleanupRef.current?.();
+      cleanupRef.current = null;
+      earconAdapterRef.current?.dispose();
+      earconAdapterRef.current = null;
     };
-  });
+  }, []);
 
-  useGSAP(
-    () => {
-      if (!visible) return;
-      ensureMotionTokens();
+  useEffect(() => {
+    if (!visible) return;
+    const onSkipEvent = () => skipNow();
+    window.addEventListener('keydown', onSkipEvent, { once: true });
+    window.addEventListener('wheel', onSkipEvent, { passive: true, once: true });
+    window.addEventListener('touchstart', onSkipEvent, { passive: true, once: true });
+    window.addEventListener('scroll', onSkipEvent, { passive: true, once: true });
+    return () => {
+      window.removeEventListener('keydown', onSkipEvent);
+      window.removeEventListener('wheel', onSkipEvent);
+      window.removeEventListener('touchstart', onSkipEvent);
+      window.removeEventListener('scroll', onSkipEvent);
+    };
+  }, [skipNow, visible]);
 
-      // Return visit: 300 ms logo fade only.
-      if (introSeen) {
-        gsap.to(overlayRef.current, {
-          opacity: 0,
-          duration: 0.3,
-          ease: 'power3.out',
-          onComplete: finishIntro,
-        });
-        return;
-      }
+  useEffect(() => {
+    if (!visible) return;
 
-      // Reduced motion or Calm mode: 400 ms static logo + plain opacity fade.
-      if (isCalmOrReduced) {
-        gsap.to(overlayRef.current, {
-          opacity: 0,
-          delay: 0.4,
-          duration: 0.2,
-          onComplete: finishIntro,
-        });
-        return;
-      }
+    if (introSeen) {
+      setFading(true);
+      scheduleTimer(finishIntro, 300);
+      return;
+    }
 
-      // t = 0.00: play breath only if user already interacted and sound is unmuted.
-      const nav = navigator as Navigator & {
-        userActivation?: { hasBeenActive: boolean };
-      };
-      if (nav.userActivation?.hasBeenActive && !mute) {
-        const earcons = createEarconAdapter();
-        earcons.markGesture();
-        earcons.setMuted(false);
-        earcons.playIntroBreath();
-        window.setTimeout(() => earcons.dispose(), 850);
-      }
+    if (isCalmOrReduced) {
+      scheduleTimer(() => {
+        setFading(true);
+        scheduleTimer(finishIntro, 200);
+      }, 400);
+      return;
+    }
 
-      const hiSplit = SplitText.create('.ks-intro-hi', {
-        type: 'chars,lines',
-        mask: 'lines',
-      });
-      const enSplit = SplitText.create('.ks-intro-en', {
-        type: 'chars,lines',
-        mask: 'lines',
-      });
+    const nav = navigator as Navigator & {
+      userActivation?: { hasBeenActive: boolean };
+    };
+    if (nav.userActivation?.hasBeenActive && !mute) {
+      const earcons = createEarconAdapter();
+      earconAdapterRef.current = earcons;
+      earcons.markGesture();
+      earcons.setMuted(false);
+      earcons.playIntroBreath();
+      scheduleTimer(() => {
+        earcons.dispose();
+        if (earconAdapterRef.current === earcons) earconAdapterRef.current = null;
+      }, 850);
+    }
 
-      const tl = gsap.timeline({
-        onComplete: finishIntro,
-      });
+    // Hard budget ceiling so intro never blocks longer than 2.8 s.
+    scheduleTimer(finishIntro, INTRO_MAX_MS);
 
-      tl.fromTo(
-        '.ks-intro-wave',
-        { drawSVG: '0%' },
-        { drawSVG: '100%', duration: 0.65, ease: 'power3.out' },
-        0.1
-      )
-        .to(
-          '.ks-intro-wave',
-          {
-            morphSVG: EAR_OUTLINE_PATH,
-            duration: 0.45,
-            ease: 'expo.inOut',
-          },
-          0.75
-        )
-        .from(
-          hiSplit.chars,
-          {
-            y: '100%',
-            stagger: 0.03,
-            duration: 0.45,
-            ease: 'power3.out',
-          },
-          1.2
-        )
-        .from(
-          enSplit.chars,
-          {
-            y: '100%',
-            stagger: 0.03,
-            duration: 0.4,
-            ease: 'power3.out',
-          },
-          1.5
-        )
-        .to(
-          '.ks-intro-mark',
-          {
-            scale: 0.6,
-            opacity: 0,
-            duration: 0.65,
-            ease: 'expo.inOut',
-          },
-          1.95
-        )
-        .to(
-          overlayRef.current,
-          {
-            opacity: 0,
-            duration: 0.65,
-            ease: 'expo.inOut',
-          },
-          1.95
-        );
+    let cancelled = false;
+    void import('./introTimeline.ts').then((mod) => {
+      if (cancelled || skippedRef.current || !overlayRef.current) return;
+      cleanupRef.current = mod.runIntroTimeline(overlayRef.current, finishIntro);
+    });
 
-      return () => {
-        hiSplit.revert();
-        enSplit.revert();
-      };
-    },
-    { scope: overlayRef, dependencies: [visible, introSeen, isCalmOrReduced] }
-  );
+    return () => {
+      cancelled = true;
+      cleanupRef.current?.();
+      cleanupRef.current = null;
+    };
+  }, [finishIntro, introSeen, isCalmOrReduced, mute, scheduleTimer, visible]);
 
   if (!visible) return null;
 
@@ -209,10 +156,11 @@ export function IntroOverlay({ t }: IntroOverlayProps) {
       ref={overlayRef}
       role="presentation"
       onClick={() => skipNow()}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black px-4 text-center"
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-black px-4 text-center transition-opacity duration-300 ${
+        fading ? 'opacity-0' : 'opacity-100'
+      }`}
     >
       <button
-        ref={skipBtnRef}
         type="button"
         onClick={(e) => {
           e.stopPropagation();
@@ -227,13 +175,7 @@ export function IntroOverlay({ t }: IntroOverlayProps) {
         {introSeen || isCalmOrReduced ? (
           <LogoMark size={96} />
         ) : (
-          <svg
-            width="120"
-            height="120"
-            viewBox="0 0 120 120"
-            fill="none"
-            aria-hidden="true"
-          >
+          <svg width="120" height="120" viewBox="0 0 120 120" fill="none" aria-hidden="true">
             <path
               className="ks-intro-wave"
               d={WAVE_PATH}

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { PendingEntry } from '../engine/core.js';
+import { CONFIRM_TIMEOUT_MS, type PendingEntry } from '../engine/core.js';
 import type { Catalogue } from '../i18n/index.ts';
 
 interface SaveSheetProps {
@@ -74,7 +74,7 @@ export function SaveSheet({
 
   if (!open || !pendingEntry) return null;
 
-  const totalMs = confirmMs ?? 15_000;
+  const totalMs = confirmMs ?? CONFIRM_TIMEOUT_MS;
   const elapsed = confirmStartedAt ? Math.max(0, nowMs - confirmStartedAt) : 0;
   const remainingSec = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
   const pct = Math.max(0, Math.min(100, ((totalMs - elapsed) / totalMs) * 100));

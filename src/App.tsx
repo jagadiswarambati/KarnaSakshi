@@ -41,7 +41,25 @@ function AppShell() {
         transition={{ duration: 0.2, ease: 'easeOut' }}
       >
         {route === '/demo' ? (
-          <ErrorBoundary fallback={null}>
+          <ErrorBoundary
+            fallback={
+              <main id="main-content" tabIndex={-1} className="mx-auto max-w-3xl space-y-4 px-4 py-12" lang={lang}>
+                <p role="alert" className="rounded-[var(--r-md)] border-2 border-[var(--honey)] bg-[var(--surface)] p-5 text-[var(--paper)]">
+                  {t.errors.chunkFailed}
+                </p>
+                <a
+                  href="/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('/');
+                  }}
+                  className="inline-flex min-h-12 items-center rounded-full border border-[var(--muted)] px-5 py-2 font-semibold text-[var(--paper)] no-underline"
+                >
+                  {t.nav.home}
+                </a>
+              </main>
+            }
+          >
             <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-8 text-sm text-[var(--muted)]">{t.nav.demo}</div>}>
               <LazyDemoPage t={t} lang={lang} onNavigate={navigate} />
             </Suspense>

@@ -29,9 +29,11 @@ export function createMicAdapter(): MicPort {
   let analyser: AnalyserNode | null = null;
   let rafId: number | null = null;
   let active = false;
+  let sessionToken = 0;
   let statusCb: ((status: 'meter_unavailable' | 'active') => void) | undefined;
 
   const stop = () => {
+    sessionToken += 1;
     active = false;
     if (rafId !== null && typeof window !== 'undefined') {
       window.cancelAnimationFrame(rafId);
@@ -80,6 +82,7 @@ export function createMicAdapter(): MicPort {
       onStatus?: (statusKey: 'meter_unavailable' | 'active') => void
     ): Promise<boolean> {
       stop();
+      const myToken = sessionToken;
       statusCb = onStatus;
 
       if (
@@ -91,9 +94,10 @@ export function createMicAdapter(): MicPort {
         return false;
       }
 
+      let candidateStream: MediaStream;
       try {
         // Permission is requested only because start() is invoked from an explicit user gesture.
-        stream = await navigator.mediaDevices.getUserMedia({
+        candidateStream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true },
         });
       } catch {
@@ -102,6 +106,15 @@ export function createMicAdapter(): MicPort {
         onStatus?.('meter_unavailable');
         return false;
       }
+
+      // If stop() ran while waiting for getUserMedia permission, release tracks immediately.
+      if (myToken !== sessionToken) {
+        for (const track of candidateStream.getTracks()) {
+          track.stop();
+        }
+        return false;
+      }
+      stream = candidateStream;
 
       try {
         // AudioContext construction can throw if blocked by autoplay/policy restrictions.

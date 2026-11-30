@@ -100,3 +100,21 @@ test('en.json and hi.json have identical key structures', () => {
   const hi = JSON.parse(fs.readFileSync(path.join(i18nDir, 'hi.json'), 'utf8'));
   assert.deepEqual(collectKeys(en).sort(), collectKeys(hi).sort());
 });
+
+test('UI components contain no hardcoded ON/OFF labels, English aria-labels, or raw timer literals', () => {
+  const uiFiles = [
+    'src/components/TopBar.tsx',
+    'src/demo/DemoPage.tsx',
+    'src/demo/Hud.tsx',
+    'src/demo/AnswerCard.tsx',
+    'src/demo/SaveSheet.tsx',
+    'src/demo/UndoRing.tsx',
+  ];
+  for (const rel of uiFiles) {
+    const src = fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8');
+    assert.doesNotMatch(src, /['"]ON['"]\s*:\s*['"]OFF['"]/, `Hardcoded ON/OFF in ${rel}`);
+    assert.doesNotMatch(src, /['"]OFF['"]\s*:\s*['"]ON['"]/, `Hardcoded OFF/ON in ${rel}`);
+    assert.doesNotMatch(src, /aria-label="(Primary|Demo panels)"/, `Hardcoded aria-label in ${rel}`);
+    assert.doesNotMatch(src, /\b(10_000|15_000|10000|15000)\b/, `Hardcoded engine timer literal in ${rel}`);
+  }
+});

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEDGER_CORRUPT_KEY, loadLedger, safeGet, safeSet } from './storage.js';
+import { LEDGER_CORRUPT_KEY, isStorageAvailable, loadLedger, safeGet, safeSet } from './storage.js';
 
 function makeMemoryStorage(initial = {}) {
   const map = new Map(Object.entries(initial));
@@ -83,4 +83,10 @@ test('loadLedger rejects missing id/customer or non-numeric timestamps', () => {
 
   const raw2 = JSON.stringify([{ id: 'e1', customer: 'Ramesh', amount: 50, createdAt: 'now' }]);
   assert.equal(loadLedger(raw2, store).corrupt, true);
+});
+
+test('isStorageAvailable returns false when storage throws SecurityError or is absent', () => {
+  assert.equal(isStorageAvailable(makeMemoryStorage()), true);
+  assert.equal(isStorageAvailable(makeBlockedStorage()), false);
+  assert.equal(isStorageAvailable(null), false);
 });

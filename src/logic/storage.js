@@ -24,6 +24,24 @@ function resolveStorage(storage) {
 }
 
 /**
+ * Probe whether Storage is accessible without throwing SecurityError.
+ * @param {Storage | null=} storage
+ * @returns {boolean}
+ */
+export function isStorageAvailable(storage) {
+  if (storage === null) return false;
+  const store = resolveStorage(storage);
+  if (!store) return false;
+  try {
+    // Reading a key triggers SecurityError when browser storage access is blocked.
+    store.getItem('ks:lang');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Safely read and JSON-parse a key from storage, returning `fallback` on error or absence.
  * @template T
  * @param {string} key

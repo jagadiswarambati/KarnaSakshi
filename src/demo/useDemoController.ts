@@ -51,61 +51,94 @@ export function useDemoController(t: Catalogue) {
   const [ttsBoundaryTick, setTtsBoundaryTick] = useState(0);
   const [thinking, setThinking] = useState(false);
 
+  const thinkingTimerRef = useRef<number | null>(null);
+  const listenSeqRef = useRef(0);
+  const unmountedRef = useRef(false);
+
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const tRef = useRef(t);
   tRef.current = t;
 
-  const handleMeta = useCallback(
-    (cmd: MetaCommand) => {
-      const s = settingsRef.current;
+  const announceToggle = useCallback(
+    (label: string, nextOn: boolean) => {
       const cat = tRef.current;
-      if (cmd === 'private:on' && !s.privateMode) s.togglePrivateMode();
-      if (cmd === 'private:off' && s.privateMode) s.togglePrivateMode();
-      if (cmd === 'figures:on' && !s.showFigures) s.toggleShowFigures();
-      if (cmd === 'figures:off' && s.showFigures) s.toggleShowFigures();
-      if (cmd === 'mute' && !s.mute) s.toggleMute();
-      if (cmd === 'unmute' && s.mute) s.toggleMute();
-      if (cmd === 'ledger') setActiveTab('ledger');
-      if (cmd === 'replay') runnerRef.current?.replayLastSpeech();
-      announce(cat.settings.privateModeShort);
+      announce(`${label}: ${nextOn ? cat.settings.on : cat.settings.off}`);
     },
     [announce]
   );
 
-  const runnerRef = useRef<ReturnType<typeof createRunner> | null>(null);
-  if (!runnerRef.current) {
-    runnerRef.current = createRunner(
-      { privateMode: settings.privateMode, showFigures: settings.showFigures, lang: settings.lang },
-      {
-        tts: ttsRef.current,
-        onMetaCommand: handleMeta,
-        onAnnouncement: announce,
-        onSoundCue: (cue) => {
-          const res = earconRef.current.play(cue);
-          if (res.caption) setEarconCaption(res.caption);
-          hapticsRef.current.trigger(cue, settingsRef.current.calm);
-        },
-        onSpeakingChange: (speakingNow, boundaryTick = 0) => {
-          setTtsSpeaking(speakingNow);
-          if (speakingNow) {
-            setThinking(false);
-          }
-          setTtsBoundaryTick((prev) => (boundaryTick > 0 ? prev + 1 : prev));
-        },
-        onStateChange: (snap) => {
-          setSnapshot(snap);
-          if (snap.engineState.lastReceipt && !snap.engineState.undoEntryId) {
-            setActiveTab('receipt');
-          }
-        },
+  const handleMeta = useCallback(
+    (cmd: MetaCommand) => {
+      const s = settingsRef.current;
+      const cat = tRef.current;
+      if (cmd === 'private:on') {
+        if (!s.privateMode) s.togglePrivateMode();
+        announceToggle(cat.settings.privateModeShort, true);
+      } else if (cmd === 'private:off') {
+        if (s.privateMode) s.togglePrivateMode();
+        announceToggle(cat.settings.privateModeShort, false);
+      } else if (cmd === 'figures:on') {
+        if (!s.showFigures) s.toggleShowFigures();
+        announceToggle(cat.settings.showFigures, true);
+      } else if (cmd === 'figures:off') {
+        if (s.showFigures) s.toggleShowFigures();
+        announceToggle(cat.settings.showFigures, false);
+      } else if (cmd === 'mute') {
+        if (!s.mute) s.toggleMute();
+        announceToggle(cat.settings.sound, false);
+      } else if (cmd === 'unmute') {
+        if (s.mute) s.toggleMute();
+        announceToggle(cat.settings.sound, true);
+      } else if (cmd === 'ledger') {
+        setActiveTab('ledger');
+        announce(cat.demo.ledgerOpened);
+      } else if (cmd === 'replay') {
+        if (runnerRef.current?.getSnapshot().lastSpeech && s.privateMode) {
+          runnerRef.current.replayLastSpeech();
+          announce(cat.demo.replaying);
+        } else {
+          announce(cat.demo.nothingToReplay);
+        }
       }
-    );
-  }
-
-  const [snapshot, setSnapshot] = useState<RunnerSnapshot>(() =>
-    runnerRef.current!.getSnapshot()
+    },
+    [announce, announceToggle]
   );
+
+  const runnerRef = useRef<ReturnType<typeof createRunner> | null>(null);
+  const getRunner = () => {
+    if (!runnerRef.current) {
+      runnerRef.current = createRunner(
+        { privateMode: settings.privateMode, showFigures: settings.showFigures, lang: settings.lang },
+        {
+          tts: ttsRef.current,
+          onMetaCommand: handleMeta,
+          onAnnouncement: announce,
+          onSoundCue: (cue) => {
+            earconRef.current.play(cue);
+            setEarconCaption(tRef.current.demo.earcons[cue]);
+            hapticsRef.current.trigger(cue, settingsRef.current.calm);
+          },
+          onSpeakingChange: (speakingNow, boundaryTick = 0) => {
+            setTtsSpeaking(speakingNow);
+            if (speakingNow) {
+              setThinking(false);
+            }
+            setTtsBoundaryTick((prev) => (boundaryTick > 0 ? prev + 1 : prev));
+          },
+          onStateChange: (snap) => {
+            setSnapshot(snap);
+            if (snap.engineState.lastReceipt && !snap.engineState.undoEntryId) {
+              setActiveTab('receipt');
+            }
+          },
+        }
+      );
+    }
+    return runnerRef.current;
+  };
+
+  const [snapshot, setSnapshot] = useState<RunnerSnapshot>(() => getRunner().getSnapshot());
 
   useEffect(() => {
     earconRef.current.setMuted(settings.mute);
@@ -120,9 +153,16 @@ export function useDemoController(t: Catalogue) {
   }, [settings.privateMode, settings.showFigures, settings.lang]);
 
   useEffect(() => {
+    unmountedRef.current = false;
     const id = window.setInterval(() => setNowMs(Date.now()), 1000);
     return () => {
+      unmountedRef.current = true;
+      listenSeqRef.current += 1;
       window.clearInterval(id);
+      if (thinkingTimerRef.current !== null) {
+        window.clearTimeout(thinkingTimerRef.current);
+        thinkingTimerRef.current = null;
+      }
       sttRef.current.stop();
       micRef.current.stop();
       ambientRef.current.stop();
@@ -132,6 +172,7 @@ export function useDemoController(t: Catalogue) {
   }, []);
 
   const stopListening = useCallback(() => {
+    listenSeqRef.current += 1;
     sttRef.current.stop();
     micRef.current.stop();
     earconRef.current.setListening(false);
@@ -139,14 +180,17 @@ export function useDemoController(t: Catalogue) {
   }, []);
 
   const startListening = useCallback(async () => {
+    const seq = ++listenSeqRef.current;
     earconRef.current.markGesture();
     if (ttsRef.current.isSpeaking()) ttsRef.current.cancel();
     setSttError('');
     setInterimText('');
     hapticsRef.current.trigger('trigger', settingsRef.current.calm);
     const chime = earconRef.current.play('listening');
-    setEarconCaption(chime.caption);
+    setEarconCaption(tRef.current.demo.earcons.listening);
     await chime.done;
+
+    if (unmountedRef.current || seq !== listenSeqRef.current) return;
 
     announce(tRef.current.demo.announcedListening);
     earconRef.current.setListening(true);
@@ -169,9 +213,16 @@ export function useDemoController(t: Catalogue) {
         setFinalText(chosen.transcript);
         setConfidence(chosen.confidence);
         setThinking(true);
-        announce(`${tRef.current.demo.youSaidPrefix} ${chosen.transcript}`);
+        const parsedName = parseUtterance(chosen.transcript).name;
+        announce(`${tRef.current.demo.youSaidPrefix} ${chosen.transcript}`, { name: parsedName });
         runnerRef.current?.dispatchUtterance(chosen.transcript);
-        window.setTimeout(() => setThinking(false), 220);
+        if (thinkingTimerRef.current !== null) {
+          window.clearTimeout(thinkingTimerRef.current);
+        }
+        thinkingTimerRef.current = window.setTimeout(() => {
+          thinkingTimerRef.current = null;
+          setThinking(false);
+        }, 220);
       },
       onError: (key) => {
         const table = tRef.current.errors as Record<string, string>;
@@ -204,7 +255,8 @@ export function useDemoController(t: Catalogue) {
       setSttError('');
       setFinalText(trimmed);
       setConfidence(null);
-      announce(`${tRef.current.demo.youSaidPrefix} ${trimmed}`);
+      const parsedName = parseUtterance(trimmed).name;
+      announce(`${tRef.current.demo.youSaidPrefix} ${trimmed}`, { name: parsedName });
       runnerRef.current?.dispatchUtterance(trimmed);
     },
     [announce]
@@ -227,6 +279,7 @@ export function useDemoController(t: Catalogue) {
       if (e.ctrlKey || e.altKey || e.metaKey || isEditableTarget(e.target)) return;
 
       const k = e.key.toLowerCase();
+      const cat = tRef.current;
       if (e.key === 'Enter' && snapshot.engineState.phase === 'AWAIT_CONFIRM') {
         const activeTag = document.activeElement?.tagName;
         if (activeTag !== 'BUTTON' && activeTag !== 'A') {
@@ -238,16 +291,26 @@ export function useDemoController(t: Catalogue) {
         submitText('wapas');
       } else if (k === 'p') {
         settings.togglePrivateMode();
+        announceToggle(cat.settings.privateModeShort, !settings.privateMode);
       } else if (k === 'f') {
         settings.toggleShowFigures();
+        announceToggle(cat.settings.showFigures, !settings.showFigures);
       } else if (k === 'm') {
         settings.toggleMute();
+        announceToggle(cat.settings.sound, settings.mute);
       } else if (k === 'c') {
         settings.toggleCalm();
+        announceToggle(cat.settings.calmMode, !settings.calm);
       } else if (k === 'l') {
         setActiveTab('ledger');
+        announce(cat.demo.ledgerOpened);
       } else if (k === 'r') {
-        runnerRef.current?.replayLastSpeech();
+        if (snapshot.lastSpeech && settings.privateMode) {
+          runnerRef.current?.replayLastSpeech();
+          announce(cat.demo.replaying);
+        } else {
+          announce(cat.demo.nothingToReplay);
+        }
       } else if (e.key === '?') {
         e.preventDefault();
         setShortcutsOpen((v) => !v);
@@ -255,7 +318,17 @@ export function useDemoController(t: Catalogue) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [listening, settings, snapshot.engineState.phase, snapshot.engineState.undoEntryId, stopListening, submitText]);
+  }, [
+    announce,
+    announceToggle,
+    listening,
+    settings,
+    snapshot.engineState.phase,
+    snapshot.engineState.undoEntryId,
+    snapshot.lastSpeech,
+    stopListening,
+    submitText,
+  ]);
 
   const orbState = listening
     ? ('listening' as const)

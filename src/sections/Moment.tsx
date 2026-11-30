@@ -75,6 +75,7 @@ export function Moment({ t, lang, activeStep, onSelectStep }: MomentProps) {
           calm={calm}
           highContrast={highContrast}
           sizePx={136}
+          statusLabels={t.demo.orbStates}
         />
       </div>
 

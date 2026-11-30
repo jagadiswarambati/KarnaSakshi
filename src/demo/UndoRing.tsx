@@ -1,4 +1,5 @@
 import { RotateCcw } from 'lucide-react';
+import { UNDO_TIMEOUT_MS } from '../engine/core.js';
 import type { Catalogue } from '../i18n/index.ts';
 
 interface UndoRingProps {
@@ -19,7 +20,7 @@ export function UndoRing({
   onWapas,
   t,
 }: UndoRingProps) {
-  const totalMs = undoMs ?? 10_000;
+  const totalMs = undoMs ?? UNDO_TIMEOUT_MS;
   const elapsed = undoStartedAt ? Math.max(0, nowMs - undoStartedAt) : 0;
   const remainingSec = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
   const fraction = Math.max(0, Math.min(1, (totalMs - elapsed) / totalMs));

@@ -8,6 +8,8 @@ export interface StoredLedgerEntry {
   voidedAt?: number;
 }
 
+export function isStorageAvailable(storage?: Storage | null): boolean;
+
 export function safeGet<T>(key: string, fallback: T, storage?: Storage): T;
 
 export function safeSet(key: string, value: unknown, storage?: Storage): boolean;

@@ -147,16 +147,19 @@ function OrbMesh({
       }
     }
 
-    material.uniforms.uTime!.value = t;
-    material.uniforms.uAmp!.value = dynAmp;
-    material.uniforms.uSpeed!.value = s.speed;
-    material.uniforms.uRadius!.value = dynRadius;
-    material.uniforms.uHalo!.value = s.halo;
-    material.uniforms.uRing!.value = dynRing;
-    material.uniforms.uBrightness!.value = brightness;
-    material.uniforms.uPrimaryColor!.value.copy(
-      state === 'saved' ? TEAL : state === 'confirm-waiting' ? HONEY : SAFFRON
-    );
+    const u = material.uniforms;
+    if (u.uTime) u.uTime.value = t;
+    if (u.uAmp) u.uAmp.value = dynAmp;
+    if (u.uSpeed) u.uSpeed.value = s.speed;
+    if (u.uRadius) u.uRadius.value = dynRadius;
+    if (u.uHalo) u.uHalo.value = s.halo;
+    if (u.uRing) u.uRing.value = dynRing;
+    if (u.uBrightness) u.uBrightness.value = brightness;
+    if (u.uPrimaryColor && u.uPrimaryColor.value instanceof THREE.Color) {
+      u.uPrimaryColor.value.copy(
+        state === 'saved' ? TEAL : state === 'confirm-waiting' ? HONEY : SAFFRON
+      );
+    }
   });
 
   return <mesh ref={scopeRef} geometry={geometry} material={material} />;

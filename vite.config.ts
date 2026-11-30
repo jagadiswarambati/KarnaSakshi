@@ -51,14 +51,23 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          const norm = id.replaceAll('\\', '/');
           if (
-            id.includes('node_modules/three') ||
-            id.includes('@react-three') ||
-            id.includes('postprocessing')
+            norm.includes('/node_modules/react/') ||
+            norm.includes('/node_modules/react-dom/') ||
+            norm.includes('/node_modules/scheduler/')
+          ) {
+            return 'react-vendor';
+          }
+          if (
+            norm.includes('/node_modules/three/') ||
+            norm.includes('/node_modules/@react-three/') ||
+            norm.includes('/node_modules/postprocessing/') ||
+            norm.includes('/node_modules/three-stdlib/')
           ) {
             return 'three-vendor';
           }
-          if (id.includes('node_modules/gsap') || id.includes('@gsap/react')) {
+          if (norm.includes('/node_modules/gsap/') || norm.includes('/node_modules/@gsap/react/')) {
             return 'gsap-vendor';
           }
           return undefined;

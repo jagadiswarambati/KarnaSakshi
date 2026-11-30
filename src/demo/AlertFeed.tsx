@@ -73,7 +73,8 @@ export function AlertFeed({
               </span>
             </div>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              {al.kind} · {showFigures ? al.payerName : t.demo.amountHidden} ·{' '}
+              {al.kind === 'request' ? t.demo.kindRequest : t.demo.kindReceived} ·{' '}
+              {showFigures ? al.payerName : t.demo.amountHidden} ·{' '}
               {formatAge(al.ts, nowMs)}
             </p>
           </li>

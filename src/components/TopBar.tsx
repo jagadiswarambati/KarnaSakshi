@@ -1,6 +1,6 @@
 import { Lockup } from '../brand/Lockup.tsx';
 import { useSettings } from '../engine/settings.tsx';
-import type { Catalogue } from '../i18n/index.ts';
+import { getCatalogue } from '../i18n/index.ts';
 import type { AppRoute } from '../router.ts';
 import { Toggle } from './Toggle.tsx';
 import { useAnnounce } from './LiveRegion.tsx';
@@ -8,7 +8,7 @@ import { useAnnounce } from './LiveRegion.tsx';
 interface TopBarProps {
   route: AppRoute;
   onNavigate: (to: AppRoute) => void;
-  t: Catalogue;
+  t: ReturnType<typeof getCatalogue>;
 }
 
 /**
@@ -23,7 +23,7 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
   const targetLabel = route === '/' ? t.nav.demo : t.nav.home;
 
   return (
-    <header className="border-b border-[var(--surface-border-color)] bg-[var(--ink)]">
+    <header className="border-b border-[var(--surface-border-color)] bg-[var(--ink)]" lang={lang}>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
         <a
           href="/"
@@ -36,7 +36,7 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
           <Lockup size="sm" />
         </a>
 
-        <nav aria-label="Primary" className="flex flex-wrap items-center gap-2.5">
+        <nav aria-label={t.nav.primaryLabel} className="flex flex-wrap items-center gap-2.5">
           <a
             href={targetRoute}
             onClick={(e) => {
@@ -52,7 +52,7 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
             pressed={calm}
             onToggle={() => {
               toggleCalm();
-              announce(`${t.settings.calmMode} ${!calm ? 'ON' : 'OFF'}`);
+              announce(`${t.settings.calmMode}: ${!calm ? t.settings.on : t.settings.off}`);
             }}
             label={t.settings.calmMode}
           />
@@ -61,16 +61,16 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
             pressed={!mute}
             onToggle={() => {
               toggleMute();
-              announce(`${t.settings.sound} ${mute ? 'ON' : 'OFF'}`);
+              announce(`${t.settings.sound}: ${mute ? t.settings.on : t.settings.off}`);
             }}
-            label={`${t.settings.sound}: ${mute ? 'OFF' : 'ON'}`}
+            label={`${t.settings.sound}: ${mute ? t.settings.off : t.settings.on}`}
           />
 
           <Toggle
             pressed={highContrast}
             onToggle={() => {
               toggleHighContrast();
-              announce(`${t.settings.highContrast} ${!highContrast ? 'ON' : 'OFF'}`);
+              announce(`${t.settings.highContrast}: ${!highContrast ? t.settings.on : t.settings.off}`);
             }}
             label={t.settings.highContrast}
           />
@@ -78,8 +78,9 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
           <button
             type="button"
             onClick={() => {
+              const nextLang = lang === 'en' ? 'hi' : 'en';
               toggleLang();
-              announce(lang === 'en' ? 'Hindi' : 'English');
+              announce(getCatalogue(nextLang).nav.langChanged);
             }}
             lang={lang === 'en' ? 'hi' : 'en'}
             className="min-h-12 min-w-12 rounded-full border border-[var(--muted)] bg-[var(--surface)] px-4 py-2 text-sm font-semibold text-[var(--paper)] hover:border-[var(--paper)]"

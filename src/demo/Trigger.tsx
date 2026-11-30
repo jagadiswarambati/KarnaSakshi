@@ -25,6 +25,7 @@ export function Trigger({
 }: TriggerProps) {
   const downAtRef = useRef<number | null>(null);
   const startedByPressRef = useRef(false);
+  const pointerDownActiveRef = useRef(false);
 
   const handlePressStart = () => {
     if (listening) {
@@ -54,6 +55,9 @@ export function Trigger({
     }
   };
 
+  const pressHandlersRef = useRef({ handlePressStart, handlePressEnd });
+  pressHandlersRef.current = { handlePressStart, handlePressEnd };
+
   useEffect(() => {
     const isEditable = (target: EventTarget | null) => {
       if (!(target instanceof HTMLElement)) return false;
@@ -70,14 +74,14 @@ export function Trigger({
       if (e.code !== 'Space' || e.repeat) return;
       if (e.ctrlKey || e.altKey || e.metaKey || isEditable(e.target)) return;
       e.preventDefault();
-      handlePressStart();
+      pressHandlersRef.current.handlePressStart();
     };
 
     const onKeyUp = (e: KeyboardEvent) => {
       if (e.code !== 'Space') return;
       if (isEditable(e.target) || downAtRef.current === null) return;
       e.preventDefault();
-      handlePressEnd();
+      pressHandlersRef.current.handlePressEnd();
     };
 
     window.addEventListener('keydown', onKeyDown);
@@ -86,7 +90,7 @@ export function Trigger({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  });
+  }, []);
 
   return (
     <div className="flex flex-col items-center gap-3 py-2">
@@ -97,13 +101,32 @@ export function Trigger({
         aria-pressed={listening}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
-          e.currentTarget.setPointerCapture?.(e.pointerId);
+          pointerDownActiveRef.current = true;
+          try {
+            // Synthetic PointerEvents may lack an active pointerId in browser tests.
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+          } catch {
+            // Ignore missing active pointer id on synthetic pointer events.
+          }
           handlePressStart();
         }}
         onPointerUp={() => handlePressEnd()}
         onPointerCancel={() => {
           downAtRef.current = null;
           startedByPressRef.current = false;
+          pointerDownActiveRef.current = false;
+        }}
+        onClick={() => {
+          if (pointerDownActiveRef.current) {
+            pointerDownActiveRef.current = false;
+            return;
+          }
+          // Keyboard Enter and screen-reader browse-mode activations arrive as click without pointerdown.
+          if (listening) {
+            onStopListening();
+          } else {
+            onStartListening();
+          }
         }}
         className={`flex items-center justify-center rounded-full border-4 font-bold shadow-lg select-none ${
           listening

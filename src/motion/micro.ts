@@ -48,6 +48,7 @@ export function attachFinePointerMicro(root: HTMLElement | null, calm: boolean):
       el.removeEventListener('pointerenter', onEnter);
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerleave', onLeave);
+      gsap.killTweensOf(el);
       gsap.set(el, { clearProps: 'transform,willChange' });
     });
   }
@@ -115,6 +116,7 @@ export function attachFinePointerMicro(root: HTMLElement | null, calm: boolean):
       el.removeEventListener('pointerenter', onEnter);
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerleave', onLeave);
+      gsap.killTweensOf(el);
       gsap.set(el, { clearProps: 'transform,willChange' });
     });
   }

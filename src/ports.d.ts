@@ -78,3 +78,13 @@ export interface HapticsPort {
   trigger: (event: HapticEvent, calmMode: boolean) => boolean;
   isSupported: () => boolean;
 }
+
+export interface AlertSourcePort {
+  subscribe: (onAlert: (rawAlert: unknown) => void) => () => void;
+}
+
+export interface StoragePort {
+  isAvailable: () => boolean;
+  get: <T>(key: string, fallback: T) => T;
+  set: (key: string, value: unknown) => boolean;
+}

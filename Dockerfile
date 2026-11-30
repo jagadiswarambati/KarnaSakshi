@@ -21,6 +21,9 @@ COPY --from=build /app/dist ./dist
 COPY src/engine ./src/engine
 COPY src/logic ./src/logic
 COPY src/i18n ./src/i18n
+COPY src/styles ./src/styles
+COPY src/components ./src/components
+COPY src/demo ./src/demo
 COPY tests ./tests
 
 RUN chown -R node:node /app

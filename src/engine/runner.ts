@@ -14,7 +14,7 @@ import type { Lang } from '../i18n/index.ts';
 import { interpretEffects } from '../logic/interpret.js';
 import { matchMeta, type MetaCommand } from '../logic/metaCommands.js';
 import { canDisclose, disclosureFlipUtterance } from '../logic/privacy.js';
-import { loadLedger, safeGet, safeSet } from '../logic/storage.js';
+import { isStorageAvailable, loadLedger, safeGet, safeSet } from '../logic/storage.js';
 import type { TtsPort } from '../ports.d.ts';
 
 export const LEDGER_STORAGE_KEY = 'ks:ledger';
@@ -44,13 +44,7 @@ export interface RunnerDeps {
 }
 
 function hydrateStoredLedger(): { entries: LedgerEntry[]; corrupt: boolean } {
-  let raw: string | null = null;
-  try {
-    // localStorage may throw SecurityError when cookies/storage are blocked.
-    raw = typeof window !== 'undefined' ? window.localStorage.getItem(LEDGER_STORAGE_KEY) : null;
-  } catch {
-    return { entries: [], corrupt: false };
-  }
+  const raw = typeof window !== 'undefined' ? safeGet<unknown>(LEDGER_STORAGE_KEY, null) : null;
   const { entries, corrupt } = loadLedger(raw);
   return {
     entries: entries.map((e) => ({
@@ -87,6 +81,8 @@ export function createRunner(
 
   let flags = { ...initialFlags };
   let prevCan = canDisclose(flags);
+  let speakToken = 0;
+  let timerToken = 0;
   let state: EngineState = init({ ledger: hydrated.entries, lang: flags.lang });
   let snapshot: RunnerSnapshot = {
     engineState: state,
@@ -162,8 +158,10 @@ export function createRunner(
         snapshot.undoStartedAt = now;
       }
       if (typeof window !== 'undefined') {
+        const myTimerToken = timerToken;
         timers[sched.which] = window.setTimeout(() => {
           timers[sched.which] = null;
+          if (myTimerToken !== timerToken) return;
           if (sched.which === 'confirm') {
             snapshot.confirmMs = null;
             snapshot.confirmStartedAt = null;
@@ -210,16 +208,21 @@ export function createRunner(
         snapshot.answerStartMs = Math.round(performance.now() - startedPerfMs);
       }
       deps.onSpeakingChange?.(true, 0);
+      const mySpeakToken = ++speakToken;
       let ticks = 0;
       void deps.tts
         .speak(interpreted.speech, {
           onBoundary: () => {
             ticks += 1;
-            deps.onSpeakingChange?.(true, ticks);
+            if (mySpeakToken === speakToken) {
+              deps.onSpeakingChange?.(true, ticks);
+            }
           },
         })
         .finally(() => {
-          deps.onSpeakingChange?.(false, ticks);
+          if (mySpeakToken === speakToken) {
+            deps.onSpeakingChange?.(false, ticks);
+          }
         });
       deps.onAnnouncement(interpreted.speech, {
         assertive: state.phase === 'AWAIT_CONFIRM',
@@ -236,12 +239,9 @@ export function createRunner(
     emit();
   };
 
-  // Probe whether localStorage works at startup so blocked-storage notice can show early.
-  if (typeof window !== 'undefined') {
-    const testOk = safeGet('ks:lang', 'en');
-    if (testOk === null) {
-      snapshot.storageBlocked = true;
-    }
+  // Probe whether localStorage works at startup so blocked-storage notice shows immediately.
+  if (typeof window !== 'undefined' && !isStorageAvailable()) {
+    snapshot.storageBlocked = true;
   }
 
   return {
@@ -304,20 +304,27 @@ export function createRunner(
     replayLastSpeech() {
       if (!snapshot.lastSpeech || !flags.privateMode) return;
       deps.onSpeakingChange?.(true, 0);
+      const mySpeakToken = ++speakToken;
       let ticks = 0;
       void deps.tts
         .speak(snapshot.lastSpeech, {
           onBoundary: () => {
             ticks += 1;
-            deps.onSpeakingChange?.(true, ticks);
+            if (mySpeakToken === speakToken) {
+              deps.onSpeakingChange?.(true, ticks);
+            }
           },
         })
         .finally(() => {
-          deps.onSpeakingChange?.(false, ticks);
+          if (mySpeakToken === speakToken) {
+            deps.onSpeakingChange?.(false, ticks);
+          }
         });
     },
 
     dispose() {
+      timerToken += 1;
+      speakToken += 1;
       clearTimer('confirm');
       clearTimer('undo');
       deps.tts.cancel();

@@ -43,7 +43,10 @@ function ShaderQuad({
   );
 
   useEffect(() => {
-    material.uniforms.uResolution!.value.set(size.width, size.height);
+    const resUniform = material.uniforms.uResolution;
+    if (resUniform && resUniform.value instanceof THREE.Vector2) {
+      resUniform.value.set(size.width, size.height);
+    }
   }, [material, size.width, size.height]);
 
   useEffect(() => {
@@ -65,9 +68,10 @@ function ShaderQuad({
     lastScrollYRef.current = currentY;
     smoothedVelRef.current += (rawVel - smoothedVelRef.current) * 0.1;
 
-    material.uniforms.uTime!.value = state.clock.getElapsedTime();
-    material.uniforms.uScrollVel!.value = smoothedVelRef.current;
-    material.uniforms.uVoice!.value = Math.max(0, Math.min(1, voiceLevel));
+    const { uTime, uScrollVel, uVoice } = material.uniforms;
+    if (uTime) uTime.value = state.clock.getElapsedTime();
+    if (uScrollVel) uScrollVel.value = smoothedVelRef.current;
+    if (uVoice) uVoice.value = Math.max(0, Math.min(1, voiceLevel));
   });
 
   return <mesh geometry={geometry} material={material} frustumCulled={false} />;

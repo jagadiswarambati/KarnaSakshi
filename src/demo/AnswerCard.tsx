@@ -89,11 +89,11 @@ export function AnswerCard({
       {result?.alert && (
         <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-[var(--muted)]">
           <div>
-            <dt className="sr-only">App</dt>
+            <dt className="sr-only">{t.demo.appLabel}</dt>
             <dd className="font-semibold text-[var(--paper)]">{result.alert.app}</dd>
           </div>
           <div>
-            <dt className="sr-only">Amount</dt>
+            <dt className="sr-only">{t.demo.amountLabel}</dt>
             <dd className="font-semibold text-[var(--saffron)]">
               {showFigures ? (
                 `₹${result.alert.amount}`
@@ -109,7 +109,7 @@ export function AnswerCard({
             </dd>
           </div>
           <div>
-            <dt className="sr-only">Time</dt>
+            <dt className="sr-only">{t.demo.timeLabel}</dt>
             <dd>{formatAge(result.alert.ts, nowMs)}</dd>
           </div>
         </dl>

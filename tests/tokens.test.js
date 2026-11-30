@@ -62,6 +62,13 @@ test('base theme color tokens meet WCAG contrast minimums', () => {
   assert.ok(contrastRatio(v.honey, v.ink) >= 10, 'honey/ink >= 10');
   assert.ok(contrastRatio(v.focus, v.ink) >= 8, 'focus/ink >= 8');
   assert.ok(contrastRatio(v.ink, v.saffron) >= 7, 'ink-on-saffron >= 7');
+  assert.ok(contrastRatio(v.muted, v.surface) >= 7, 'muted/surface >= 7');
+  assert.ok(contrastRatio(v.muted, v.raised) >= 7, 'muted/raised >= 7');
+  assert.ok(contrastRatio(v.saffron, v.surface) >= 7, 'saffron/surface >= 7');
+  assert.ok(contrastRatio(v.teal, v.surface) >= 9, 'teal/surface >= 9');
+  assert.ok(contrastRatio(v.honey, v.raised) >= 9, 'honey/raised >= 9');
+  assert.ok(contrastRatio(v.ink, v.teal) >= 9, 'ink-on-teal >= 9');
+  assert.ok(contrastRatio(v.ink, v.honey) >= 10, 'ink-on-honey >= 10');
 });
 
 test('high-contrast theme text on black achieves >= 21', () => {

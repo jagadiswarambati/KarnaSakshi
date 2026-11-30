@@ -80,6 +80,7 @@ export function Hero({ t, lang, onNavigate }: HeroProps) {
             calm={calm}
             highContrast={highContrast}
             sizePx={220}
+            statusLabels={t.demo.orbStates}
           />
         </div>
       </div>

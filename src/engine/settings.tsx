@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { getRecognitionLang, type Lang, type RecognitionLang } from '../i18n/index.ts';
-import { safeGet, safeSet } from '../logic/storage.js';
+import { isStorageAvailable, safeGet, safeSet } from '../logic/storage.js';
 
 export const SETTINGS_KEYS = {
   privateMode: 'ks:private',
@@ -80,7 +80,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [introSeen, setIntroSeen] = useState<boolean>(() =>
     Boolean(safeGet(SETTINGS_KEYS.introSeen, false))
   );
-  const [storageBlocked, setStorageBlocked] = useState(false);
+  const [storageBlocked, setStorageBlocked] = useState<boolean>(
+    () => typeof window !== 'undefined' && !isStorageAvailable()
+  );
 
   const persist = (key: string, value: unknown) => {
     const ok = safeSet(key, value);

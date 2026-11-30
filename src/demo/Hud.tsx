@@ -105,10 +105,10 @@ export function Hud({
               <Toggle
                 pressed={noisyShopOn}
                 onToggle={onToggleNoisyShop}
-                label={`${t.demo.hudNoisyShop}: ${noisyShopOn ? 'ON' : 'OFF'}`}
+                label={`${t.demo.hudNoisyShop}: ${noisyShopOn ? t.settings.on : t.settings.off}`}
               />
             </div>
-            <p className="text-xs text-[var(--muted)]">{noisyNote}</p>
+            <p className="text-xs text-[var(--muted)]">{t.demo.hudNoisyNote || noisyNote}</p>
           </div>
         </div>
       )}

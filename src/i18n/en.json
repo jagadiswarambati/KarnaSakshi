@@ -15,6 +15,8 @@
     "home": "Story home",
     "demo": "Live demo",
     "langToggle": "हिन्दी",
+    "langChanged": "Language switched to English",
+    "primaryLabel": "Primary navigation",
     "skipMain": "Skip to main content",
     "skipDemo": "Skip to the live demo"
   },
@@ -26,6 +28,8 @@
     "sound": "Sound",
     "highContrast": "High contrast",
     "language": "Language",
+    "on": "ON",
+    "off": "OFF",
     "speechNotice": "Voice input uses your browser's speech service and needs internet. The ledger and alerts stay on this device."
   },
   "shortcuts": {
@@ -64,7 +68,8 @@
     "voiceUnsupported": "Browser voice input is unavailable here. Type below instead.",
     "storageBlocked": "Storage is blocked here, so the ledger will be lost when you close this page.",
     "meter_unavailable": "Meter unavailable while the browser is listening",
-    "meterUnavailable": "Meter unavailable while the browser is listening"
+    "meterUnavailable": "Meter unavailable while the browser is listening",
+    "chunkFailed": "This section could not load. Reload the page or return home."
   },
   "home": {
     "heading": "Ask your phone. It answers in your ear only.",
@@ -187,11 +192,17 @@
     "presetFreeCoins": "Unknown app FreeCoins ₹5000 (ignored)",
     "ignoredTitle": "Ignored by safety filter",
     "typeLabel": "Type instead (e.g. Ramesh ne 250 diya?, Fifty udhaar, haan, wapas)",
+    "typePlaceholder": "Ramesh ne 250 diya?",
     "sendBtn": "Send",
     "voiceBtn": "Listen (browser mic)",
     "listening": "Listening… speak now",
     "voiceUnsupported": "Browser voice input is unavailable here. Type below instead.",
     "answerTitle": "Engine answer",
+    "appLabel": "App",
+    "amountLabel": "Amount",
+    "timeLabel": "Time",
+    "kindReceived": "received",
+    "kindRequest": "request",
     "amountHidden": "Amount hidden",
     "maskedPlaceholder": "₹•••",
     "nameHint": "Name hint:",
@@ -207,9 +218,30 @@
     "undoPrompt": "Say wapas to undo",
     "wapasBtn": "Wapas (undo)",
     "replayBtn": "Replay answer (R)",
+    "replaying": "Replaying last answer.",
+    "nothingToReplay": "No answer to replay.",
+    "tabListLabel": "Demo panels",
     "tabAlerts": "Alerts (Simulated)",
     "tabLedger": "Ledger",
     "tabReceipt": "Receipt",
+    "ledgerOpened": "Ledger opened.",
+    "orbStates": {
+      "idle": "Ready",
+      "listening": "Listening",
+      "thinking": "Checking alerts",
+      "speaking": "Speaking",
+      "confirm-waiting": "Waiting for haan",
+      "saved": "Saved"
+    },
+    "earcons": {
+      "trigger": "soft click: trigger",
+      "listening": "soft chime: listening",
+      "alertSeen": "two-tone: alert seen",
+      "difference": "soft low tone: difference",
+      "saved": "chime: saved",
+      "undo": "whoosh: undo",
+      "introBreath": "soft breath: intro"
+    },
     "ledgerTitle": "Udhaar ledger (saved on this phone)",
     "ledgerEmpty": "No entries saved yet.",
     "resetLedger": "Reset demo data",

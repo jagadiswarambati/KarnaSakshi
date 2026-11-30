@@ -1,7 +1,9 @@
 import { Command as CommandIcon, Eye, EyeOff, Headphones, HelpCircle, Volume2 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
+import { useAnnounce } from '../components/LiveRegion.tsx';
 import { Toggle } from '../components/Toggle.tsx';
+import { CONFIRM_TIMEOUT_MS, UNDO_TIMEOUT_MS } from '../engine/core.js';
 import type { Catalogue, Lang } from '../i18n/index.ts';
 import { attachFinePointerMicro } from '../motion/micro.ts';
 import type { AppRoute } from '../router.ts';
@@ -32,15 +34,23 @@ interface DemoPageProps {
  */
 export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
   const ctrl = useDemoController(t);
+  const announce = useAnnounce();
   const [typedInput, setTypedInput] = useState('');
   const triggerBtnRef = useRef<HTMLButtonElement>(null);
   const shortcutsBtnRef = useRef<HTMLButtonElement>(null);
   const demoRootRef = useRef<HTMLElement>(null);
+  const tabRefs = useRef<Record<'alerts' | 'ledger' | 'receipt', HTMLButtonElement | null>>({
+    alerts: null,
+    ledger: null,
+    receipt: null,
+  });
 
   useEffect(() => attachFinePointerMicro(demoRootRef.current, ctrl.settings.calm), [ctrl.settings.calm]);
 
   const { engineState } = ctrl.snapshot;
   const { privateMode, showFigures } = ctrl.settings;
+  const storageBlocked = ctrl.snapshot.storageBlocked || ctrl.settings.storageBlocked;
+  const tabOrder = ['alerts', 'ledger', 'receipt'] as const;
 
   const paletteActions: PaletteAction[] = [
     { id: 'private', label: t.shortcuts.privateKey, shortcut: 'P', onRun: ctrl.settings.togglePrivateMode },
@@ -89,7 +99,7 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
         </div>
       </div>
 
-      {ctrl.snapshot.storageBlocked && (
+      {storageBlocked && (
         <p role="status" className="rounded-[var(--r-sm)] border border-[var(--honey)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--honey)]">
           {t.errors.storageBlocked}
         </p>
@@ -103,13 +113,19 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
       <div className="flex flex-wrap items-center gap-2.5">
         <Toggle
           pressed={privateMode}
-          onToggle={ctrl.settings.togglePrivateMode}
-          label={`${t.demo.privateMode}: ${privateMode ? 'ON' : 'OFF'}`}
+          onToggle={() => {
+            ctrl.settings.togglePrivateMode();
+            announce(`${t.settings.privateModeShort}: ${!privateMode ? t.settings.on : t.settings.off}`);
+          }}
+          label={`${t.demo.privateMode}: ${privateMode ? t.settings.on : t.settings.off}`}
         />
         <Toggle
           pressed={showFigures}
-          onToggle={ctrl.settings.toggleShowFigures}
-          label={`${t.demo.showFigures}: ${showFigures ? 'ON' : 'OFF'}`}
+          onToggle={() => {
+            ctrl.settings.toggleShowFigures();
+            announce(`${t.settings.showFigures}: ${!showFigures ? t.settings.on : t.settings.off}`);
+          }}
+          label={`${t.demo.showFigures}: ${showFigures ? t.settings.on : t.settings.off}`}
         />
         <button
           type="button"
@@ -168,9 +184,9 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
                             1000
                         )
                       )
-                    : 15
+                    : Math.round(CONFIRM_TIMEOUT_MS / 1000)
                 }
-                confirmTotalSec={Math.round((ctrl.snapshot.confirmMs ?? 15_000) / 1000)}
+                confirmTotalSec={Math.round((ctrl.snapshot.confirmMs ?? CONFIRM_TIMEOUT_MS) / 1000)}
                 undoRemainingSec={
                   ctrl.snapshot.undoStartedAt && ctrl.snapshot.undoMs
                     ? Math.max(
@@ -179,12 +195,13 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
                           (ctrl.snapshot.undoMs - (ctrl.nowMs - ctrl.snapshot.undoStartedAt)) / 1000
                         )
                       )
-                    : 10
+                    : Math.round(UNDO_TIMEOUT_MS / 1000)
                 }
-                undoTotalSec={Math.round((ctrl.snapshot.undoMs ?? 10_000) / 1000)}
+                undoTotalSec={Math.round((ctrl.snapshot.undoMs ?? UNDO_TIMEOUT_MS) / 1000)}
                 calm={ctrl.settings.calm}
                 highContrast={ctrl.settings.highContrast}
                 sizePx={148}
+                statusLabels={t.demo.orbStates}
               />
             </div>
 
@@ -224,7 +241,7 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
                   type="text"
                   value={typedInput}
                   onChange={(e) => setTypedInput(e.target.value)}
-                  placeholder="Ramesh ne 250 diya?"
+                  placeholder={t.demo.typePlaceholder}
                   className="min-h-12 min-w-0 flex-1 rounded-[var(--r-sm)] border border-[var(--muted)] bg-[var(--ink)] px-3 text-[var(--paper)]"
                 />
                 <button
@@ -240,18 +257,37 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
         </div>
 
         <div className="min-w-0 space-y-5 lg:col-span-6">
-          <div role="tablist" aria-label="Demo panels" className="flex flex-wrap gap-2">
-            {(['alerts', 'ledger', 'receipt'] as const).map((tab) => {
+          <div role="tablist" aria-label={t.demo.tabListLabel} className="flex flex-wrap gap-2">
+            {tabOrder.map((tab, idx) => {
               const label =
                 tab === 'alerts' ? t.demo.tabAlerts : tab === 'ledger' ? t.demo.tabLedger : t.demo.tabReceipt;
               const selected = ctrl.activeTab === tab;
               return (
                 <button
                   key={tab}
+                  ref={(el) => {
+                    tabRefs.current[tab] = el;
+                  }}
+                  id={`tab-${tab}`}
                   type="button"
                   role="tab"
                   aria-selected={selected}
+                  aria-controls={`panel-${tab}`}
+                  tabIndex={selected ? 0 : -1}
                   onClick={() => ctrl.setActiveTab(tab)}
+                  onKeyDown={(e) => {
+                    let nextIdx: number | null = null;
+                    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabOrder.length;
+                    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabOrder.length) % tabOrder.length;
+                    else if (e.key === 'Home') nextIdx = 0;
+                    else if (e.key === 'End') nextIdx = tabOrder.length - 1;
+                    if (nextIdx === null) return;
+                    const nextTab = tabOrder[nextIdx];
+                    if (!nextTab) return;
+                    e.preventDefault();
+                    ctrl.setActiveTab(nextTab);
+                    tabRefs.current[nextTab]?.focus();
+                  }}
                   className={`min-h-12 rounded-full border px-4 py-2 text-sm font-semibold ${
                     selected
                       ? 'border-[var(--saffron)] bg-[var(--saffron)] text-[var(--ink)]'
@@ -264,29 +300,35 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
             })}
           </div>
 
-          {ctrl.activeTab === 'alerts' && (
-            <AlertFeed
-              alerts={engineState.alerts}
-              ignoredCount={ctrl.ignoredCount}
-              showFigures={showFigures}
-              nowMs={ctrl.nowMs}
-              onAddPreset={(preset) => ctrl.addPreset(preset.buildRaw(Date.now()))}
-              t={t}
-            />
-          )}
+          <div
+            id={`panel-${ctrl.activeTab}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${ctrl.activeTab}`}
+          >
+            {ctrl.activeTab === 'alerts' && (
+              <AlertFeed
+                alerts={engineState.alerts}
+                ignoredCount={ctrl.ignoredCount}
+                showFigures={showFigures}
+                nowMs={ctrl.nowMs}
+                onAddPreset={(preset) => ctrl.addPreset(preset.buildRaw(Date.now()))}
+                t={t}
+              />
+            )}
 
-          {ctrl.activeTab === 'ledger' && (
-            <LedgerPanel
-              ledger={engineState.ledger}
-              showFigures={showFigures}
-              onReset={ctrl.resetLedger}
-              t={t}
-            />
-          )}
+            {ctrl.activeTab === 'ledger' && (
+              <LedgerPanel
+                ledger={engineState.ledger}
+                showFigures={showFigures}
+                onReset={ctrl.resetLedger}
+                t={t}
+              />
+            )}
 
-          {ctrl.activeTab === 'receipt' && (
-            <ReceiptCard receipt={engineState.lastReceipt} showFigures={showFigures} t={t} />
-          )}
+            {ctrl.activeTab === 'receipt' && (
+              <ReceiptCard receipt={engineState.lastReceipt} showFigures={showFigures} t={t} />
+            )}
+          </div>
 
           <Hud
             meter={ctrl.meter}
@@ -323,7 +365,23 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
       />
 
       {ctrl.paletteOpen && (
-        <ErrorBoundary fallback={null}>
+        <ErrorBoundary
+          fallback={
+            <div
+              role="status"
+              className="fixed right-4 bottom-4 z-50 flex items-center gap-3 rounded-[var(--r-md)] border-2 border-[var(--honey)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--paper)]"
+            >
+              <span>{t.errors.chunkFailed}</span>
+              <button
+                type="button"
+                onClick={() => ctrl.setPaletteOpen(false)}
+                className="min-h-12 rounded-full border border-[var(--muted)] px-3 py-1 text-xs font-semibold text-[var(--paper)]"
+              >
+                {t.shortcuts.close}
+              </button>
+            </div>
+          }
+        >
           <Suspense fallback={null}>
             <LazyCommandPalette
               open={ctrl.paletteOpen}

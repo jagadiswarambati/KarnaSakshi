@@ -1,12 +1,6 @@
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSettings } from '../engine/settings.tsx';
 import type { Catalogue, Lang } from '../i18n/index.ts';
-import { DURATIONS_S, EASINGS, ensureMotionTokens } from '../motion/tokens.ts';
-
-gsap.registerPlugin(ScrambleTextPlugin);
 
 interface LedgerPreviewProps {
   t: Catalogue;
@@ -22,41 +16,60 @@ export function LedgerPreview({ t, lang }: LedgerPreviewProps) {
   const [revealed, setRevealed] = useState(false);
   const scopeRef = useRef<HTMLElement>(null);
 
-  useGSAP(
-    () => {
-      const reduced =
-        typeof window !== 'undefined' &&
-        (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
-      if (!revealed || calm || reduced) return;
-      ensureMotionTokens();
-      for (const el of scopeRef.current?.querySelectorAll<HTMLElement>('.ks-scramble-amount') ?? []) {
-        const finalText = el.dataset.final ?? '';
-        gsap.fromTo(
-          el,
-          { scrambleText: { text: '₹•••', chars: '0123456789' } },
-          {
-            scrambleText: { text: finalText, chars: '0123456789' },
-            duration: 0.5,
-            ease: EASINGS.out,
-          }
-        );
-      }
-      for (const ticker of scopeRef.current?.querySelectorAll<HTMLElement>('.ks-ledger-ticker') ?? []) {
-        const target = Number(ticker.dataset.target ?? '0');
-        const counter = { val: 0 };
-        gsap.to(counter, {
-          val: target,
-          duration: DURATIONS_S.dur5,
-          ease: EASINGS.out,
-          snap: { val: 1 },
-          onUpdate: () => {
-            ticker.textContent = `₹${Math.round(counter.val)}`;
-          },
-        });
-      }
-    },
-    { scope: scopeRef, dependencies: [revealed, calm] }
-  );
+  useEffect(() => {
+    const reduced =
+      typeof window !== 'undefined' &&
+      (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+    if (!revealed || calm || reduced) return;
+
+    let cancelled = false;
+    let revert: (() => void) | null = null;
+
+    void Promise.all([
+      import('gsap'),
+      import('gsap/ScrambleTextPlugin'),
+      import('../motion/tokens.ts'),
+    ]).then(([gsapMod, scrambleMod, tokensMod]) => {
+      if (cancelled || !scopeRef.current) return;
+      const gsap = gsapMod.default;
+      gsap.registerPlugin(scrambleMod.ScrambleTextPlugin);
+      tokensMod.ensureMotionTokens();
+
+      const ctx = gsap.context(() => {
+        for (const el of scopeRef.current?.querySelectorAll<HTMLElement>('.ks-scramble-amount') ?? []) {
+          const finalText = el.dataset.final ?? '';
+          gsap.fromTo(
+            el,
+            { scrambleText: { text: '₹•••', chars: '0123456789' } },
+            {
+              scrambleText: { text: finalText, chars: '0123456789' },
+              duration: 0.5,
+              ease: tokensMod.EASINGS.out,
+            }
+          );
+        }
+        for (const ticker of scopeRef.current?.querySelectorAll<HTMLElement>('.ks-ledger-ticker') ?? []) {
+          const target = Number(ticker.dataset.target ?? '0');
+          const counter = { val: 0 };
+          gsap.to(counter, {
+            val: target,
+            duration: tokensMod.DURATIONS_S.dur5,
+            ease: tokensMod.EASINGS.out,
+            snap: { val: 1 },
+            onUpdate: () => {
+              ticker.textContent = `₹${Math.round(counter.val)}`;
+            },
+          });
+        }
+      }, scopeRef);
+      revert = () => ctx.revert();
+    });
+
+    return () => {
+      cancelled = true;
+      revert?.();
+    };
+  }, [revealed, calm]);
 
   return (
     <section
