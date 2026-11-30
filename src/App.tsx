@@ -1,19 +1,17 @@
 import { LazyMotion, domAnimation } from 'motion/react';
 import * as m from 'motion/react-m';
-import { lazy, Suspense } from 'react';
 import { Badge } from './components/Badge.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { LiveRegionProvider } from './components/LiveRegion.tsx';
 import { SkipLinks } from './components/SkipLinks.tsx';
 import { TopBar } from './components/TopBar.tsx';
+import { DemoPage } from './demo/DemoPage.tsx';
 import { SettingsProvider, useSettings } from './engine/settings.tsx';
 import { getCatalogue } from './i18n/index.ts';
 import { IntroOverlay } from './motion/IntroOverlay.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { useRoute, type AppRoute } from './router.ts';
 import { BackgroundHost } from './three/BackgroundHost.tsx';
-
-const LazyDemoPage = lazy(() => import('./demo/DemoPage.tsx'));
 
 function AppShell() {
   const [route, rawNavigate] = useRoute();
@@ -60,9 +58,7 @@ function AppShell() {
               </main>
             }
           >
-            <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-8 text-sm text-[var(--muted)]">{t.nav.demo}</div>}>
-              <LazyDemoPage t={t} lang={lang} onNavigate={navigate} />
-            </Suspense>
+            <DemoPage t={t} lang={lang} onNavigate={navigate} />
           </ErrorBoundary>
         ) : (
           <HomePage t={t} lang={lang} onNavigate={navigate} />

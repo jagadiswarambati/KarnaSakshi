@@ -5,7 +5,6 @@ import { useAnnounce } from '../components/LiveRegion.tsx';
 import { Toggle } from '../components/Toggle.tsx';
 import { CONFIRM_TIMEOUT_MS, UNDO_TIMEOUT_MS } from '../engine/core.js';
 import type { Catalogue, Lang } from '../i18n/index.ts';
-import { attachFinePointerMicro } from '../motion/micro.ts';
 import type { AppRoute } from '../router.ts';
 import { AlertFeed } from './AlertFeed.tsx';
 import { AnswerCard } from './AnswerCard.tsx';
@@ -45,7 +44,22 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
     receipt: null,
   });
 
-  useEffect(() => attachFinePointerMicro(demoRootRef.current, ctrl.settings.calm), [ctrl.settings.calm]);
+  useEffect(() => {
+    const fine =
+      typeof window !== 'undefined' &&
+      (window.matchMedia?.('(pointer: fine)').matches ?? false);
+    if (ctrl.settings.calm || !fine) return;
+    let cancelled = false;
+    let cleanup: (() => void) | null = null;
+    void import('../motion/micro.ts').then((mod) => {
+      if (cancelled) return;
+      cleanup = mod.attachFinePointerMicro(demoRootRef.current, ctrl.settings.calm);
+    });
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, [ctrl.settings.calm]);
 
   const { engineState } = ctrl.snapshot;
   const { privateMode, showFigures } = ctrl.settings;

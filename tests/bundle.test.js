@@ -19,7 +19,7 @@ function collectStaticModuleGraph(entryRel, visited = new Set()) {
   const code = fs.readFileSync(fullPath, 'utf8');
   const dir = path.posix.dirname(normalized);
 
-  const staticImportRe = /(?:^|[;\n}])import\s*(?:[^'"`]*?\s+from\s+)?['"](\.[^'"]+\.js)['"]/g;
+  const staticImportRe = /(?:^|[;\n}])import\s*(?:[^'"`;]*?(?:\s+|\})from\s*)?['"](\.[^'"]+\.js)['"]/g;
   for (const m of code.matchAll(staticImportRe)) {
     const resolved = path.posix.normalize(path.posix.join(dir, m[1]));
     collectStaticModuleGraph(resolved, visited);

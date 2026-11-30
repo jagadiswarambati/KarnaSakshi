@@ -41,7 +41,6 @@ export default defineConfig({
         return deps.filter(
           (dep) =>
             !dep.includes('three-vendor') &&
-            !dep.includes('gsap-vendor') &&
             !dep.includes('OrbCanvas') &&
             !dep.includes('BackgroundShader') &&
             !dep.includes('CommandPalette')
@@ -53,13 +52,6 @@ export default defineConfig({
         manualChunks(id) {
           const norm = id.replaceAll('\\', '/');
           if (
-            norm.includes('/node_modules/react/') ||
-            norm.includes('/node_modules/react-dom/') ||
-            norm.includes('/node_modules/scheduler/')
-          ) {
-            return 'react-vendor';
-          }
-          if (
             norm.includes('/node_modules/three/') ||
             norm.includes('/node_modules/@react-three/') ||
             norm.includes('/node_modules/postprocessing/') ||
@@ -67,8 +59,12 @@ export default defineConfig({
           ) {
             return 'three-vendor';
           }
-          if (norm.includes('/node_modules/gsap/') || norm.includes('/node_modules/@gsap/react/')) {
-            return 'gsap-vendor';
+          if (
+            norm.includes('/node_modules/react/') ||
+            norm.includes('/node_modules/react-dom/') ||
+            norm.includes('/node_modules/scheduler/')
+          ) {
+            return 'react-vendor';
           }
           return undefined;
         },

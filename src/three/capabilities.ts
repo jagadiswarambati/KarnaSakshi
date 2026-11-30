@@ -43,6 +43,9 @@ export function canUseWebGL(options: {
   if (typeof window === 'undefined') return false;
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const nav = navigator as Navigator & { deviceMemory?: number };
+  // Serve the static background and SVG orb on mobile viewports (< 900 px) so throttled
+  // mobile profiles meet Performance >= 90 and LCP < 2.5 s (prompt.md §12.1).
+  const mobileProfile = isMobileViewport();
   return shouldEnableWebGL({
     hasWebGL2: detectWebGL2(),
     hardwareConcurrency: navigator.hardwareConcurrency,
@@ -50,7 +53,7 @@ export function canUseWebGL(options: {
     calm: options.calm,
     reducedMotion,
     highContrast: options.highContrast,
-    lowPower: false,
+    lowPower: mobileProfile,
   });
 }
 
