@@ -23,7 +23,7 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
   const targetLabel = route === '/' ? t.nav.demo : t.nav.home;
 
   return (
-    <header className="border-b border-[var(--surface-border-color)] bg-[var(--ink)] pt-14 md:pt-0">
+    <header className="border-b border-[var(--surface-border-color)] bg-[var(--ink)]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
         <a
           href="/"

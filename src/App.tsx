@@ -16,13 +16,13 @@ function AppShell() {
   return (
     <div className="min-h-screen bg-[var(--ink)] text-[var(--paper)]">
       <SkipLinks t={t} lang={lang} onNavigate={navigate} />
+      <Badge text={t.badge.simulated} lang={lang} />
       <TopBar route={route} onNavigate={navigate} t={t} />
       {route === '/demo' ? (
         <DemoPage t={t} lang={lang} onNavigate={navigate} />
       ) : (
         <HomePage t={t} lang={lang} onNavigate={navigate} />
       )}
-      <Badge text={t.badge.simulated} lang={lang} />
     </div>
   );
 }

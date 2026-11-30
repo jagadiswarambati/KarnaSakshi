@@ -1,3 +1,7 @@
+html {
+  scroll-padding-top: 4.5rem;
+}
+
 :root {
   color-scheme: dark;
   background-color: var(--ink);
@@ -99,19 +103,23 @@ h1, h2, h3, .font-display {
   );
 }
 
-/* Persistent badge positioning: top safe area on mobile, bottom-left on desktop */
+/* Persistent badge positioning: top safe-area strip on mobile, bottom-left fixed on desktop */
 .ks-badge-shell {
-  position: fixed;
+  position: sticky;
+  top: 0;
   z-index: 60;
-  top: max(0.5rem, env(safe-area-inset-top));
-  left: 0.75rem;
+  background-color: var(--ink);
+  padding: max(0.5rem, env(safe-area-inset-top)) 0.75rem 0.25rem;
 }
 
 @media (min-width: 900px) {
   .ks-badge-shell {
+    position: fixed;
     top: auto;
     bottom: 1rem;
     left: 1rem;
+    background-color: transparent;
+    padding: 0;
   }
 }
 

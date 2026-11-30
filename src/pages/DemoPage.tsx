@@ -238,7 +238,7 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
       </section>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <section className="space-y-5 rounded-[var(--radius-md)] border border-[var(--color-raised)] bg-[var(--color-surface)] p-6">
+        <section className="min-w-0 space-y-5 rounded-[var(--radius-md)] border border-[var(--color-raised)] bg-[var(--color-surface)] p-6">
           <h2 className="text-xl font-bold">{t.demo.answerTitle}</h2>
 
           <div
@@ -321,7 +321,7 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
                 value={typedInput}
                 onChange={(e) => setTypedInput(e.target.value)}
                 placeholder="Ramesh ne 250 diya?"
-                className="min-h-12 flex-1 rounded-[var(--radius-sm)] border border-[var(--color-muted)] bg-[var(--color-ink)] px-3 text-[var(--color-paper)]"
+                className="min-h-12 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-[var(--color-muted)] bg-[var(--color-ink)] px-3 text-[var(--color-paper)]"
               />
               <button
                 type="submit"
@@ -333,7 +333,7 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
           </form>
         </section>
 
-        <section className="space-y-6">
+        <section className="min-w-0 space-y-6">
           <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--color-raised)] bg-[var(--color-surface)] p-6">
             <h2 className="text-xl font-bold">{t.demo.alertsTitle}</h2>
             <p className="text-sm text-[var(--color-muted)]">{t.demo.addPreset}:</p>
