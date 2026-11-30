@@ -66,11 +66,99 @@
     "heading": "Ask your phone. It answers in your ear only.",
     "lead": "For shopkeepers who cannot see the screen. Ask who paid, hear what the alerts show, and keep your udhaar khata by voice.",
     "ctaDemo": "Try the live demo",
-    "sampleHeading": "Sample ₹400 counter scene",
-    "sampleLine": "Customer says: ₹250 sent, ₹150 udhaar. PhonePe alert seen: ₹200 from Ramesh K — 50 rupees less.",
-    "neverHeading": "What we will never say",
-    "neverSub": "Alerts in this prototype are simulated. The Android notification reader is the next build.",
-    "logoSpecimenHeading": "Brand mark at 16, 32, 64, and 512 px"
+    "ctaScene": "Watch the 5-second scene",
+    "ctaVoice": "Try it with your voice",
+    "orbLabel": "Voice orb placeholder ready for speech interaction",
+    "problem": {
+      "heading": "The problem in one scene",
+      "counterLabel": "Illustration of a ₹400 shop counter with a customer claiming ₹250 sent and ₹150 udhaar",
+      "bubble": "Bhaiya, ₹250 bhej diya, ₹150 udhaar.",
+      "options": [
+        { "title": "Take his word", "cost": "Costs: money", "kind": "money" },
+        { "title": "A speaker that tells everyone nearby", "cost": "Costs: privacy", "kind": "privacy" },
+        { "title": "Hand your phone to a stranger", "cost": "Costs: independence", "kind": "independence" }
+      ],
+      "closing": "One ear. One trigger."
+    },
+    "moment": {
+      "heading": "The 5-second moment",
+      "skipLink": "Skip the story",
+      "steps": [
+        {
+          "num": "1",
+          "title": "Press and ask.",
+          "caption": "Ramesh ne 250 diya?",
+          "detail": "Listening"
+        },
+        {
+          "num": "2",
+          "title": "It checks the alerts.",
+          "caption": "PhonePe · ₹200 · Ramesh K · 40 seconds ago",
+          "detail": "Simulated"
+        },
+        {
+          "num": "3",
+          "title": "The answer goes to one ear.",
+          "caption": "One alert seen. PhonePe, 200 rupees from Ramesh K, 40 seconds ago. That is 50 rupees less.",
+          "detail": "Private audio"
+        },
+        {
+          "num": "4",
+          "title": "Say haan to save.",
+          "caption": "Ramesh, 50 rupees udhaar. Say haan to save.",
+          "detail": "15 s confirm"
+        },
+        {
+          "num": "5",
+          "title": "Saved on this phone.",
+          "caption": "Saved. Say wapas within ten seconds to undo.",
+          "detail": "10 s undo"
+        }
+      ],
+      "earIllustrationLabel": "Sound waves curling inward toward a single ear icon"
+    },
+    "privacy": {
+      "heading": "Privacy by design",
+      "leftTitle": "A speaker that tells everyone nearby",
+      "leftLabel": "Illustration of soundbox waves broadcasting outward to nearby bystanders",
+      "rightTitle": "KarnaSakshi: one ear",
+      "rightLabel": "Illustration of focused audio waves curling into a single ear",
+      "copy": "Amounts and names are spoken only when private mode is on."
+    },
+    "trust": {
+      "disclosure": "Alerts in this prototype are simulated. The Android notification reader is the next build. We have not yet tested with blind shopkeepers."
+    },
+    "ledgerPreview": {
+      "heading": "Ledger preview",
+      "lead": "Saved only on this phone as ruled khata slips, with a bilingual receipt ready after the 10-second undo window.",
+      "revealBtn": "Show sample figures",
+      "hideBtn": "Hide sample figures",
+      "masked": "₹•••",
+      "hiddenLabel": "Amount hidden",
+      "slipTitle": "Udhaar khata",
+      "entries": [
+        { "name": "Ramesh K", "note": "Shortfall on ₹250 claim", "amount": "₹50" },
+        { "name": "Suresh P", "note": "Balance from counter", "amount": "₹150" }
+      ],
+      "receiptHeading": "Bilingual receipt",
+      "receiptBody": "KarnaSakshi Udhaar Slip\nCustomer: Ramesh K\nUdhaar added: Rs 50\nSaved on this phone.\n\nकर्णसाक्षी उधार पर्ची\nग्राहक: Ramesh K\nउधार लिखा गया: ₹50\nइस फ़ोन में सेव हुआ।"
+    },
+    "roadmap": {
+      "heading": "Roadmap",
+      "lineLabel": "Vertical timeline with four stages from prototype to wider shopkeeper access",
+      "nodes": [
+        { "stage": "Now", "text": "Prototype with simulated alerts." },
+        { "stage": "Next", "text": "Android reader for the shopkeeper's own notifications, with permission and no bank login." },
+        { "stage": "Then", "text": "Trials with blind and low-vision shopkeepers and accessibility trainers, plus more Indian languages." },
+        { "stage": "Later", "text": "Elderly and hands-busy shopkeepers." }
+      ]
+    },
+    "footer": {
+      "heading": "Ready to try the five seconds?",
+      "ctaVoice": "Try it with your voice",
+      "repoLink": "Source repository",
+      "note": "Simulated UPI alerts · Prototype"
+    }
   },
   "demo": {
     "heading": "Live demo: voice-first claim check and udhaar ledger",
@@ -143,6 +231,7 @@
   },
   "never": {
     "heading": "What we will never say",
+    "heroWord": "verified",
     "struck": [
       "verified",
       "verify",

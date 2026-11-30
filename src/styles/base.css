@@ -93,6 +93,15 @@ h1, h2, h3, .font-display {
   );
 }
 
+.khata-slip-perforated {
+  -webkit-mask-image: radial-gradient(circle at 10px 0, transparent 5px, #000 5.5px);
+  mask-image: radial-gradient(circle at 10px 0, transparent 5px, #000 5.5px);
+  -webkit-mask-size: 20px 100%;
+  mask-size: 20px 100%;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+}
+
 .stripe-difference {
   background-image: repeating-linear-gradient(
     -45deg,
