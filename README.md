@@ -137,11 +137,66 @@ Open **http://localhost:3000**.
 
 ### Option B: Docker Compose (Read-Only Non-Root Container)
 
+> **No API keys or `.env` file are required.** The container builds and runs entirely from the source tree.
+
+#### 1. Install Docker Desktop
+
+Download and install **Docker Desktop** for your platform:  
+https://www.docker.com/products/docker-desktop/
+
+Docker Desktop bundles both the Docker engine and Docker Compose v2.
+
+#### 2. Verify installed versions
+
+```bash
+docker --version          # expect Docker 24+ or later
+docker compose version    # expect Docker Compose v2.20+ or later
+```
+
+#### 3. Start Docker Desktop
+
+Launch **Docker Desktop** from your applications menu and wait until the whale icon in the system tray shows *"Docker Desktop is running"* (the engine must be running before the next step).
+
+#### 4. Navigate to the repository
+
+```bash
+cd karnasakshi
+```
+
+#### 5. Build and start the container
+
 ```bash
 docker compose up --build
 ```
 
-Open **http://localhost:3000** (`GET /healthz` returns `{"status":"ok"}`).
+The first run downloads the base image and builds the production bundle — this takes roughly 60–90 seconds. Subsequent starts are faster because layers are cached.
+
+#### 6. Open the application
+
+| Route | URL |
+|---|---|
+| Landing page | http://localhost:3000/ |
+| Live demo | http://localhost:3000/demo |
+| Udhaar history | http://localhost:3000/history |
+| Health check | http://localhost:3000/healthz |
+
+> **Browser note:** **Google Chrome** is recommended for voice input — it is the only desktop browser with reliable `SpeechRecognition` support. **Typed input is always available as a fallback** and works in every browser.
+
+#### 7. Stop the application
+
+Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in the terminal where `docker compose up` is running, then optionally remove the container:
+
+```bash
+docker compose down
+```
+
+#### Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `Cannot connect to the Docker daemon` | Docker Desktop is not running — open it from your applications menu and wait for the engine to start. |
+| `Error response from daemon: driver failed programming external connectivity: … address already in use` | Port 3000 is taken by another process. Stop that process, or start the container on a different port: `PORT=3001 docker compose up --build` and open http://localhost:3001. |
+| Container exits immediately with a permission error | Ensure you are running Docker Desktop as your normal user (not root) and that the repository directory is shared with Docker (Docker Desktop → Settings → Resources → File Sharing). |
 
 ### Configuration
 
