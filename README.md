@@ -2,406 +2,216 @@
 
 **A voice-first payment-claim checker and udhaar ledger for shopkeepers who cannot see their phone screen.**
 
-<p align="center">
-  <strong>Scaler × Wispr Flow — India Runs on Voice | Round 2</strong><br/>
-  Theme: Livelihoods and Small Business · Everyday Access for All
-</p>
+Built for **Scaler × Wispr Flow — India Runs on Voice Hackathon (Round 2)** · Theme: *Livelihoods and Small Business · Everyday Access for All*.
+
+> **Prototype Notice:** All UPI payment alerts in this web build are **simulated locally** ([`src/data/mock-alerts.ts`](src/data/mock-alerts.ts)). KarnaSakshi never connects to bank accounts, UPI apps, or Android notifications, and never claims a payment is "verified", "confirmed", or "guaranteed". An Android `NotificationListenerService` companion is planned for the next build.
 
 ---
 
-## About the Project
+## 1. Problem & Target Users
 
-KarnaSakshi helps blind and low-vision shopkeepers independently handle payment claims and customer credit (udhaar) through voice interaction.
+At a busy Indian retail counter, a customer buys goods worth ₹400 and says:
 
-Imagine a customer buying ₹400 worth of goods and saying:
+> *"Bhaiya, ₹250 bhej diya, ₹50 udhaar."*
 
-> "Bhaiya, ₹250 bhej diya, ₹150 udhaar."
+A sighted shopkeeper can glance at their notification shade. A blind or low-vision shopkeeper cannot do so quickly without exposing private balances or customer amounts through a public speaker soundbox or asking a bystander to read their screen.
 
-A sighted shopkeeper can quickly check the payment notification. A blind shopkeeper may have to trust the customer's claim, rely on a public soundbox, or ask someone else to check their phone.
-
-KarnaSakshi addresses this problem by providing **private, voice-based payment information and a confirmation-driven credit ledger.**
-
-### How it works
-
-1. **Ask:** The shopkeeper presses one large trigger and asks, "Ramesh ne ₹250 diya?"
-2. **Check:** The app examines available payment alerts using amount and time as primary matching signals. The payer name is only a hint.
-3. **Listen:** It privately reports what the simulated alert contains, for example: "One alert seen. PhonePe, 200 rupees from Ramesh K, 40 seconds ago. That is 50 rupees less."
-4. **Record:** The shopkeeper says "Fifty udhaar." The app reads back the customer's name and amount and waits for confirmation.
-5. **Undo:** The latest ledger entry can be reversed by saying "Wapas" within 10 seconds.
-6. **Receipt:** A Hindi and English receipt becomes available to copy or share through WhatsApp.
-
-**Important:** UPI alerts are simulated in this prototype. No real payment is verified, and the Android notification reader is planned for a future build.
+KarnaSakshi addresses this with:
+- **Private ear-first voice output:** Amounts and customer names are spoken aloud **only when Private Mode (earbud) is ON**.
+- **Two-step Voice Confirmation:** Speech captured by the microphone is repeated back aloud (*"Is this correct? Say Yes or No."*) before the claim engine or ledger processes it.
+- **Confirmation-gated udhaar & 10-second undo:** Saving credit requires an explicit `"haan"`, followed by a 10-second `"wapas"` undo window and a persistent on-device **History (`/history`)** view.
 
 ---
 
-## Key Features
+## 2. Implemented vs. Simulated vs. Planned Capabilities
 
-| Feature | Description |
+| Capability | Status | Where Implemented |
+|---|---|---|
+| Deterministic dialogue engine, claim matcher, sanitizer, udhaar ledger & bilingual receipts | **Implemented** | `src/engine/core.js`, `src/engine/runner.ts` |
+| Pure-JS domain logic (voice confirmation, history filtering, privacy flip-guard, VAD, live-region masking, storage quarantine) | **Implemented** | `src/logic/*.js` |
+| Two-step Voice Confirmation flow (`Yes`/`No`/retry/unclear, English/Hinglish/Hindi) | **Implemented** | `src/logic/voiceConfirm.js`, `src/demo/VoiceConfirmCard.tsx`, `src/demo/useDemoController.ts` |
+| Persistent Saved Udhaar History (`/history`) with search, date/sort filters, Read Aloud & Private Mode masking | **Implemented** | `src/logic/history.js`, `src/pages/HistoryPage.tsx` |
+| Explicit `"haan"` save sheet (15 s engine timer) & 10-second `"wapas"` undo | **Implemented** | `src/demo/SaveSheet.tsx`, `src/demo/UndoRing.tsx` |
+| Bilingual UI (`en` / `hi`), keyboard shortcuts, command palette (`Ctrl+K`), Calm mode & High-contrast theme | **Implemented** | `src/i18n/`, `src/demo/CommandPalette.tsx`, `src/styles/tokens.css` |
+| Dedicated Privacy Policy (`/privacy`) & Terms (`/terms`) pages + Story landing page (`/`) | **Implemented** | `src/pages/PrivacyPolicyPage.tsx`, `TermsPage.tsx`, `HomePage.tsx` |
+| Hardened static Node.js 24 server with strict CSP & path-traversal rejection + non-root read-only Docker setup | **Implemented** | `server.js`, `Dockerfile`, `docker-compose.yml` |
+| UPI payment notifications & noisy shop ambient background sound | **Simulated** | `src/data/mock-alerts.ts`, `src/audio/ambient.ts` |
+| Browser speech recognition (`SpeechRecognition`) & synthesis (`speechSynthesis`) | **Partially implemented** *(browser/OS dependent)* | `src/voice/stt.ts`, `src/voice/tts.ts` (full typed fallback always available) |
+| Android `NotificationListenerService` alert bridge | **Planned** | Next build |
+| Wispr Flow Voice Interface API adapter behind `SttPort` | **Planned** | Next build (no Wispr Flow SDK/API calls exist in current code) |
+| Field trials with blind & low-vision shopkeepers | **Planned** | Not yet conducted |
+
+---
+
+## 3. Technology Stack & Architecture
+
+| Layer | Actual Implementation |
 |---|---|
-| Voice-first interaction | Speak or type commands in English, Hinglish or Hindi |
-| Payment-claim checking | Compare claims against available simulated alerts |
-| Intelligent matching | Prioritises amount and time; treats payer name as a hint |
-| Udhaar ledger | Maintain customer credit records locally |
-| Spoken confirmation | No ledger entry without confirmation |
-| 10-second undo | Reverse the latest entry within the undo window |
-| Private mode | Prevents amounts and names from being spoken without the earbud toggle enabled |
-| Sensitive-data filtering | Ignores balances, OTPs, PINs and unsupported notifications |
-| Payment-request detection | Warns users that payment requests are not received payments |
-| Bilingual receipts | Generate Hindi and English receipts |
-| Accessibility-focused UI | Large controls, keyboard support, high contrast and typed fallback |
-| Offline-first decision logic | Core matching and ledger operations require no external API |
+| UI & Routing | React `19.2.9`, TypeScript `7.0.2` (strict), Vite `8.3.8`, custom History API router (`src/router.ts`) |
+| Styling & Fonts | Tailwind CSS v4 (`@tailwindcss/vite`), CSS custom properties (`src/styles/tokens.css`), self-hosted `@fontsource` WOFF2 fonts (`Fraunces`, `Instrument Sans`, `Tiro Devanagari Hindi`, `Noto Sans Devanagari` for `₹` glyph support) |
+| Animation & 3D | `motion` (`LazyMotion`), `gsap` `3.15.1`, `@gsap/react`, `lenis`, `three` + `@react-three/fiber` / `drei` / `postprocessing` (3D lazy-loaded after first paint on capable desktop viewports only) |
+| Speech & Audio | Browser Web Speech API (`SpeechRecognition` / `speechSynthesis`) + Web Audio API (`earcons.ts`, `mic.ts`, `ambient.ts`) behind `src/ports.d.ts` |
+| Storage | Browser `localStorage` with schema validation & `ks:ledger:corrupt` quarantine (`src/logic/storage.js`) |
+| Server & Container | Node.js 24 built-in `http` (`server.js`), `Dockerfile` (`USER node`), `docker-compose.yml` (`read_only: true`, `cap_drop: [ALL]`) |
+| Testing | Node.js built-in test runner (`node --test`) |
 
----
+### Workflow Pipeline
 
-## Quick Start
-
-### Requirements
-
-- Docker
-- Docker Compose v2
-- Chrome recommended for microphone input
-
-No API keys or `.env` file are required.
-
-### 1. Clone the repository
-
-```bash
-git clone <YOUR-PUBLIC-REPO-URL>
-cd karnasakshi
+```text
+Mic Speech (STT) ─► Voice Confirmation ("I heard ... Is this correct? Yes/No")
+                          │ (on Yes; bypassed only for SaveSheet haan/nahi or active wapas)
+                          ▼
+Typed Input / Cmd ─► metaCommands.js ──► UI Settings / Navigation
+                          │
+                          ▼
+               core.js reduce() (deterministic engine)
+                 ├─► CHECK_CLAIM ──► matchClaim() vs sanitizeAlert() feed
+                 ├─► RECORD_UDHAAR ─► 15s AWAIT_CONFIRM ("haan") ─► WRITE_ENTRY ─► 10s UNDO ("wapas")
+                 └─► SHOW_RECEIPT ──► ks:ledger (localStorage) ─► /history + Bilingual Receipt
 ```
 
-### 2. Start the application
+---
+
+## 4. Repository Structure
+
+```text
+karnasakshi/
+├── src/
+│   ├── App.tsx                     # Root shell, ErrorBoundary, routing (/, /demo, /history, /privacy, /terms)
+│   ├── config.ts                   # App limits (15 min claim window, ₹100,000 max, 2.8 s intro cap)
+│   ├── ports.d.ts                  # Adapter interfaces (SttPort, TtsPort, MicPort, EarconPort, StoragePort)
+│   ├── router.ts                   # History API router & route normalization
+│   ├── audio/                      # Web Audio earcons, haptics, simulated noisy-shop noise
+│   ├── brand/                      # Ear-witness SVG lockup & animated mark
+│   ├── components/                 # TopBar, SiteFooter, SkipLinks, Badge, Toggle, LiveRegion, LegalLayout
+│   ├── data/mock-alerts.ts         # Simulated PhonePe, Google Pay, Paytm & dropped SMS/app presets
+│   ├── demo/                       # DemoPage, useDemoController, VoiceConfirmCard, AnswerCard, SaveSheet, UndoRing, LedgerPanel, ReceiptCard, AlertFeed, Hud, ShortcutsModal, CommandPalette
+│   ├── engine/
+│   │   ├── core.js / core.d.ts     # Pure deterministic dialogue state machine & parser (111 tests)
+│   │   ├── runner.ts               # Side-effect runner binding core.js to TTS, timers & ks:ledger
+│   │   └── settings.tsx            # Persisted accessibility, privacy & language settings provider
+│   ├── i18n/                       # en.json & hi.json catalogues + loader
+│   ├── logic/                      # Pure plain-JS modules + .d.ts + .test.js (history, voiceConfirm, interpret, privacy, announce, storage, vad, sttErrors, metaCommands, earconSpecs, gpuGuard)
+│   ├── motion/                     # IntroOverlay, ScrollTrigger choreography, Lenis, fine-pointer micro
+│   ├── pages/                      # HomePage, HistoryPage, PrivacyPolicyPage, TermsPage
+│   ├── sections/                   # 8 landing page sections (Hero, Problem, Moment, Privacy, Trust, LedgerPreview, Roadmap, FooterCta)
+│   ├── styles/                     # tokens.css, base.css, fonts.css
+│   ├── three/                      # Lazy WebGL background shader, VoiceOrb + OrbSvg fallback
+│   └── voice/                      # Web Speech STT/TTS & mic VAD adapters
+├── tests/                          # bundle.test.js, copy.test.js, docker.test.js, server.test.js, tokens.test.js, wiring.test.js
+├── docs/                           # decisions.md, copy-options.md, copy-review.md, voice-checklist.md
+├── public/                         # PWA manifest, icons, noise texture
+├── server.js                       # Static server with CSP, security headers & traversal protection
+├── Dockerfile                      # Multi-stage Node 24 Alpine non-root runtime image
+├── docker-compose.yml              # Read-only, cap_drop ALL container deployment
+├── package.json                    # Scripts and exact dependency pins
+├── vite.config.ts                  # Vite 8 + Tailwind v4 build & chunk config
+├── ppt.md                          # Hackathon Round 2 pitch deck (slide-by-slide)
+└── README.md
+```
+
+---
+
+## 5. Setup & Running Locally
+
+### Prerequisites
+- **Node.js 24+** (recommended for `node --test` and TypeScript/Vite build) or **Docker / Docker Compose v2**.
+- **Google Chrome** (desktop or Android) recommended for Web Speech `SpeechRecognition` and `speechSynthesis`. Microphone access requires `https://` or `http://localhost` (`127.0.0.1`).
+- No API keys or `.env` file are required.
+
+### Option A: Node.js Development & Production Server
+
+```bash
+# 1. Install exact pinned dependencies
+npm ci
+
+# 2. Run in development mode (Vite dev server)
+npm run dev
+
+# 3. Or build production dist/ and serve with hardened Node server
+npm run build
+node server.js
+```
+
+Open **http://localhost:3000**.
+
+### Option B: Docker Compose (Read-Only Non-Root Container)
 
 ```bash
 docker compose up --build
 ```
 
-### 3. Open the application
+Open **http://localhost:3000** (`GET /healthz` returns `{"status":"ok"}`).
 
-Visit:
+### Configuration
 
-**http://localhost:3000**
+All environment variables are optional (see [`.env.example`](.env.example)):
 
-Use Chrome on desktop or Android for the best microphone compatibility.
+| Variable | Default | Used By | Purpose |
+|---|---|---|---|
+| `PORT` | `3000` | `server.js` | HTTP listen port |
+| `HOST` | `0.0.0.0` (container) | `server.js` | Bind address |
 
-> **Note:** Microphone access requires HTTPS or localhost. If voice recognition or Hindi speech is unavailable, use the built-in **Type instead** option. All core features remain accessible through typed input.
-
-If port 3000 is already occupied, change the host-side port in `docker-compose.yml`:
-
-```yaml
-ports:
-  - "3001:3000"
-```
-
-The application will then be available at `http://localhost:3001`.
+Application behavioral limits are defined in [`src/config.ts`](src/config.ts) (`CLAIM_WINDOW_MS = 15 * 60 * 1000`, `MAX_AMOUNT_RUPEES = 100_000`, `INTRO_MAX_MS = 2800`), while confirm (`15_000 ms`) and undo (`10_000 ms`) timers come strictly from `core.js` `SCHEDULE` effects.
 
 ---
 
-## 60-Second Demo
+## 6. Testing & Verification
 
-The prototype includes a **Simulated Phone** panel to demonstrate how payment alerts are processed.
+### Available Commands
 
-| Step | Action |
+| Command | Purpose |
 |---|---|
-| 1 | Select `PhonePe: Ramesh K ₹200 (40 s ago)` |
-| 2 | Press the large **Speak** button or Space |
-| 3 | Ask: `Ramesh ne 250 diya?` |
-| 4 | Listen to the alert information and ₹50 difference |
-| 5 | Say: `Fifty udhaar` |
-| 6 | Listen to the read-back and say `Haan` |
-| 7 | Say `Wapas` within 10 seconds to undo |
-| 8 | After the undo window expires, view the receipt and use Copy or WhatsApp |
+| `npm run typecheck` | Strict TypeScript verification (`tsc --noEmit`) |
+| `npm test` | Runs all `*.test.js` suites via `node --test` |
+| `npm run build` | Builds `dist/` and checks TypeScript project references (`tsc -b && vite build`) |
+| `npm run check` | Runs `typecheck`, `test`, and `build` sequentially |
 
-### Additional safety demonstrations
-
-- **Payment request:** Warns the shopkeeper instead of counting it as received money.
-- **Bank SMS:** Ignores sensitive information such as balances and OTPs.
-- **Unsupported app:** Ignores alerts from applications outside the allowed list.
-
-By default, figures are masked on screen. Enable **Show figures (demo)** in Settings when a sighted helper or judge needs to see them.
+### Observed Test Coverage
+- **165 unit, logic, contract, privacy, copy, token, bundle, and Docker config tests passing** (`src/engine/core.test.js`, `src/logic/*.test.js`, `tests/bundle.test.js`, `tests/copy.test.js`, `tests/docker.test.js`, `tests/tokens.test.js`, `tests/wiring.test.js`):
+  - **111** tests in `core.test.js` (Hindi/Hinglish/Devanagari/English number parsing, intent matching, alert sanitization, claim matching, ledger immutability, bilingual receipts).
+  - **54** tests across `src/logic/*.test.js` & `tests/*.test.js` (Voice Confirmation reply parsing & Private-Mode masking, History filtering & Private-Mode speech safety, disclosure flip-guard, `localStorage` quarantine, VAD, STT errors, WCAG contrast tokens, initial JS `< 200 KB` gzip budget, banned-word scanner).
+- **17 HTTP server security & routing tests passing** (`tests/server.test.js`):
+  - HTTP `200`, `text/html`, and strict CSP headers on `/`, `/demo`, `/history`, `/privacy`, `/terms`, plus `404` on traversal probes (`/../`, `/%2e%2e/`, NUL bytes) and `405` on `POST`.
+  - *(Note: `tests/server.test.js` binds loopback TCP `127.0.0.1` and requires network/loopback socket permission.)*
 
 ---
 
-## Voice Commands
+## 7. Demo Walkthrough (60 Seconds)
 
-| Command | Expected behaviour |
-|---|---|
-| `Ramesh ne 250 diya?` | Checks available alerts |
-| `Did Ramesh pay 250?` | Checks available alerts |
-| `रमेश ने ढाई सौ दिया?` | Checks available alerts in Hindi |
-| `Fifty udhaar` | Prepares a ₹50 credit entry |
-| `50 udhaar` | Prepares a ₹50 credit entry |
-| `Udhaar likh do` | Starts the credit-entry flow |
-| `Cash` / `Nakad` | Reminds the shopkeeper to collect the difference in cash |
-| `Haan` / `Yes` / `हाँ` | Confirms the pending entry |
-| `Nahi` / `Cancel` / `रुको` | Cancels the pending entry |
-| `Wapas` / `Undo` / `वापस` | Reverses the latest entry within 10 seconds |
-| `Ramesh ka udhaar kitna?` | Reads Ramesh's outstanding credit in private mode |
-
-### Supported amount formats
-
-- Numeric: `250`
-- English: `Two hundred fifty`
-- Hindi: `Do sau pachas`
-- Hindi number variations: `Dhai sau`, `Dedh sau`
-- Devanagari: `ढाई सौ`
+1. Navigate to **`/demo`** (`Live demo` in the navbar).
+2. Under **Simulated phone alerts**, add `PhonePe: Ramesh K ₹200 (40 s ago)`.
+3. Click the **Speak** button (or press `Space`) and speak (or use **Type instead** for typed fallback):
+   - Speak `Ramesh ne 250 diya?` -> Voice Confirmation repeats *"I heard: Ramesh ne 250 diya? Is this correct? Say Yes or No."*
+   - Say `No` to test rejection & retry, or say `Yes` to check the alert -> reports ₹200 seen (`50 rupees less`).
+4. Speak `Fifty udhaar` -> confirm `Yes` -> `SaveSheet` opens asking for `"haan"` -> press/say `Haan` -> 10-second `"wapas"` undo banner appears.
+5. Say `Wapas` (or press `Backspace`) within 10 seconds to test undo; repeat without undoing to save permanently to `ks:ledger` and view the bilingual receipt.
+6. Open **`/history`** (`History` in the navbar) to search, filter by date, sort entries, and test **Read Aloud** / **Read entire history aloud** with **Private mode** toggled ON vs. OFF.
 
 ---
 
-## Safety and Privacy by Design
+## 8. Security, Privacy & Accessibility
 
-KarnaSakshi is designed to communicate what an alert says, not to certify that money has arrived.
-
-### What the application reports
-
-- Application that generated the alert.
-- Amount mentioned in the alert.
-- Time elapsed since the alert.
-- Whether the amount matches the customer's claim.
-- Whether the payer name differs from the name provided.
-- Whether a payment alert was found.
-
-### What the application never claims or does
-
-- Never labels a payment as verified or confirmed.
-- Never treats the absence of an alert as proof of non-payment.
-- Never counts a payment request as received money.
-- Never speaks or stores balances, OTPs, PINs or card information.
-- Never speaks amounts or names when private mode is disabled.
-- Never creates an udhaar entry without an audible or visible read-back and confirmation.
-
-> **Safety principle:** An alert is evidence of a notification, not proof of a successful bank transaction. Shopkeepers should check their bank application before handing over valuable goods when payment remains uncertain.
+- **Content Security Policy:** `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'` — no `unsafe-eval`, no CDN scripts, no analytics.
+- **On-Device Storage Keys:** Strictly `ks:ledger`, `ks:ledger:corrupt` (quarantine), `ks:private`, `ks:reveal`, `ks:lang`, `ks:calm`, `ks:mute`, and `ks:intro-seen`.
+- **Hidden DOM Masking:** When Private mode and Show figures are both OFF, sensitive names and amounts are excluded from the DOM (`₹•••` / `Amount hidden`), live announcements (`LiveRegion.tsx`), Voice Confirmation prompts, and History Read Aloud scripts.
+- **Accessibility Controls:** `>= 48 px` hit targets (`96–160 px` voice trigger), `3 px` focus ring (`--focus`), keyboard shortcuts (`?` for list, `Ctrl/⌘ + K` command palette), **Calm mode**, **High contrast** mode (`21:1` `#FFFFFF` on `#000000`), and full typed parity when mic/speech APIs are unavailable.
 
 ---
 
-## System Architecture
+## 9. Known Limitations & Next Build
 
-KarnaSakshi follows a lightweight, modular architecture built around deterministic business logic.
-
-```text
-             Voice / Typed Input
-                     |
-                 STT Adapter
-                     |
-                  Utterance
-                     |
-              Intent Recognition
-                     |
-           Amount & Name Extraction
-                     |
-            Dialogue State Machine
-                 /         \
-                /           \
-       Payment Matcher    Udhaar Ledger
-              |                |
-        Alert Sanitizer    Undo / Storage
-              |                |
-        Alert Source       Receipt Builder
-              |
-       Simulated Alerts
-              |
-        Spoken Response
-              |
-          TTS Adapter
-```
-
-### Technology Stack
-
-| Layer | Technology |
-|---|---|
-| Frontend | HTML, CSS, JavaScript |
-| Backend | Node.js HTTP server |
-| Speech-to-text | Browser Web Speech API |
-| Text-to-speech | Browser Speech Synthesis API |
-| Storage | Browser device storage |
-| Testing | Node.js built-in `node:test` |
-| Deployment | Docker and Docker Compose |
-| Architecture | Modular ports and adapters |
-
-**No frontend framework, build step, LLM or external API is required.**
-
-### Project Structure
-
-```text
-karnasakshi/
-│
-├── server/
-│   └── Node HTTP server
-│
-├── public/
-│   ├── index.html
-│   ├── styles.css
-│   ├── app.js
-│   │
-│   ├── core/
-│   │   ├── numbers
-│   │   ├── translit
-│   │   ├── intents
-│   │   ├── sanitizer
-│   │   ├── matcher
-│   │   ├── dialogue
-│   │   ├── ledger
-│   │   ├── receipt
-│   │   └── messages
-│   │
-│   └── adapters/
-│       ├── stt
-│       ├── tts
-│       ├── storage
-│       └── alert sources
-│
-├── tests/
-│   └── Core module test suites
-│
-├── docs/
-├── Dockerfile
-├── docker-compose.yml
-├── package.json
-└── .env.example
-```
+1. **Simulated Alerts:** Real UPI notifications are not read; Android `NotificationListenerService` is the next build.
+2. **Browser Speech Dependency:** Chrome's `SpeechRecognition` sends audio to Chrome's cloud service (failing offline) and is unsupported in some browsers/contexts; typed input works offline everywhere.
+3. **Wispr Flow Not Yet Wired:** `SttPort` (`src/ports.d.ts`) is prepared for future Wispr Flow Voice Interface API integration, pending backend token proxy and user opt-in.
+4. **Pending Field Validation:** The app has not yet been field-tested in live kirana shops or with blind/low-vision shopkeepers.
+5. **Single-Currency / Whole Rupees:** Supports integer rupee amounts (`1` to `100,000`) and English/Hindi/Hinglish phrasing; no split-payment aggregation or duplicate-alert locking yet.
 
 ---
 
-## Six Engineering Pillars
+## 10. References & Documentation
 
-These are the project's own engineering principles and implementation checklist, not an external certification or industry standard.
-
-| Pillar | Implementation |
-|---|---|
-| Security & Privacy | Strict Content Security Policy, no `eval`, no unsafe dynamic HTML insertion, notification sanitization, non-root container and optional constant-time webhook token comparison |
-| Reliability | No mandatory API keys, capability detection, typed fallback, graceful shutdown and Docker health checks |
-| Code Quality | Pure functions, deterministic dialogue reducer, injected clock, JSDoc types and Node.js test suites |
-| Adaptability | Replaceable speech, storage and alert-source adapters; configurable limits and bilingual message catalogues |
-| Performance | Lightweight frontend, no framework, no CDN and local deterministic decision logic |
-| Accessibility | Large trigger, Space-key support, barge-in, live-region announcements, visible focus, high contrast and masked screen output |
-
----
-
-## Configuration
-
-All configuration options are optional.
-
-| Variable | Default | Description |
-|---|---:|---|
-| `PORT` | `3000` | Server port |
-| `HOST` | `0.0.0.0` | Server bind address |
-| `CLAIM_WINDOW_MINUTES` | `15` | Alert matching time window |
-| `MAX_AMOUNT_RUPEES` | `100000` | Maximum accepted amount |
-| `ALERT_WEBHOOK_TOKEN` | Empty | Enables the optional alert webhook when configured |
-
-If `ALERT_WEBHOOK_TOKEN` is empty, the webhook inbox remains disabled.
-
-Refer to `.env.example` for the available settings.
-
----
-
-## Running Tests
-
-The project uses Node.js's built-in test runner.
-
-### With Docker
-
-```bash
-docker compose run --rm app node --test
-```
-
-### With Node.js 24+
-
-```bash
-npm test
-```
-
-The test suites cover core functionality, including:
-
-- Hindi number parsing.
-- English and Devanagari name handling.
-- Intent recognition.
-- Notification sanitization.
-- Payment matching.
-- Dialogue state transitions.
-- Ledger operations and undo.
-- Receipt generation.
-- Bilingual message catalogue consistency.
-
-No separate test dependency installation is required.
-
----
-
-## Privacy and Technical Limitations
-
-| Component | Current behaviour |
-|---|---|
-| Payment alerts | Simulated locally |
-| Payment verification | Not implemented |
-| Voice recognition | Browser Web Speech API |
-| Audio processing | Voice input may be sent to the browser vendor's speech service |
-| Speech output | Browser Speech Synthesis API |
-| Ledger | Stored in browser device storage |
-| Backend | Lightweight local Node.js server |
-| Internet requirement | Core matching is local; browser voice recognition may require internet |
-
-**Privacy considerations:**
-
-- Payment alerts and ledger data remain within the prototype's device/browser storage flow.
-- Raw notification text is not stored or logged.
-- Browser speech recognition may transmit audio to the browser vendor's service.
-- If browser storage is unavailable, the application warns the user and falls back to session memory.
-
----
-
-## Current Limitations
-
-This is a working prototype, not a production payment-verification system.
-
-1. **Simulated alerts:** Real UPI notification integration is not implemented.
-2. **No Android notification reader yet:** This is planned for the next build.
-3. **No duplicate-alert protection:** The same alert may currently be matched against multiple claims.
-4. **Split payments:** Multiple payments for a single purchase are not combined.
-5. **Whole rupees only:** Paise are not currently supported.
-6. **Language support:** English and Hindi only.
-7. **No noisy-environment field testing:** Speech accuracy in real shops has not been measured.
-8. **Manual earbud toggle:** Browser applications cannot reliably detect connected earbuds.
-9. **Field validation pending:** The prototype has not yet been tested with real blind or low-vision shopkeepers.
-
----
-
-## Roadmap
-
-- [ ] Android companion with permission-based notification reading.
-- [ ] Duplicate-alert detection.
-- [ ] Support for split payments.
-- [ ] More Indian languages.
-- [ ] Field trials with blind and low-vision shopkeepers.
-- [ ] Accessibility testing with trainers and real users.
-- [ ] Explore support for elderly and hands-busy shopkeepers.
-
----
-
-## Team and Project Links
-
-| Resource | Link |
-|---|---|
-| Team | [Add team member names] |
-| GitHub Repository | [Add repository URL] |
-| Demo Video | [Add YouTube link] |
-| Pitch Deck | [Add PDF link] |
-| Live Demo | [Add deployment URL] |
-
----
-
-## Built For
-
-**Scaler × Wispr Flow — India Runs on Voice Hackathon, Round 2**
-
-**Theme:** Livelihoods and Small Business  
-**Focus:** Everyday Access for All
-
-## License
-
-[Choose a license, such as MIT, and add a `LICENSE` file before claiming the project is MIT-licensed.]
-
----
-
-<p align="center">
-  <strong>KarnaSakshi — Hear the claim. Check the alert. Record with confidence.</strong>
-</p>
+- Pitch Deck: [`ppt.md`](ppt.md)
+- Engineering Decisions & Font/Cleanup Notes: [`docs/decisions.md`](docs/decisions.md)
+- Manual Browser Voice Testing Checklist: [`docs/voice-checklist.md`](docs/voice-checklist.md)
+- External Standards & Docs: [NPCI UPI Statistics](https://www.npci.org.in/what-we-do/upi/product-statistics) · [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/) · [MDN Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API) · [Wispr Flow API Docs](https://docs.wisprflow.ai) · [Android NotificationListenerService](https://developer.android.com/reference/android/service/notification/NotificationListenerService)
