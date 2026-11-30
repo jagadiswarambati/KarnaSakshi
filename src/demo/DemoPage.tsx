@@ -16,6 +16,7 @@ import { TranscriptBox } from './TranscriptBox.tsx';
 import { Trigger } from './Trigger.tsx';
 import { UndoRing } from './UndoRing.tsx';
 import { useDemoController } from './useDemoController.ts';
+import { VoiceOrb } from '../three/VoiceOrb.tsx';
 
 const LazyCommandPalette = lazy(() => import('./CommandPalette.tsx'));
 
@@ -149,6 +150,40 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
           )}
 
           <div className="ks-panel space-y-4 p-5">
+            <div className="flex justify-center">
+              <VoiceOrb
+                state={ctrl.orbState}
+                micLevelDb={ctrl.meter.levelDb}
+                ttsBoundaryTick={ctrl.ttsBoundaryTick}
+                confirmRemainingSec={
+                  ctrl.snapshot.confirmStartedAt && ctrl.snapshot.confirmMs
+                    ? Math.max(
+                        0,
+                        Math.ceil(
+                          (ctrl.snapshot.confirmMs - (ctrl.nowMs - ctrl.snapshot.confirmStartedAt)) /
+                            1000
+                        )
+                      )
+                    : 15
+                }
+                confirmTotalSec={Math.round((ctrl.snapshot.confirmMs ?? 15_000) / 1000)}
+                undoRemainingSec={
+                  ctrl.snapshot.undoStartedAt && ctrl.snapshot.undoMs
+                    ? Math.max(
+                        0,
+                        Math.ceil(
+                          (ctrl.snapshot.undoMs - (ctrl.nowMs - ctrl.snapshot.undoStartedAt)) / 1000
+                        )
+                      )
+                    : 10
+                }
+                undoTotalSec={Math.round((ctrl.snapshot.undoMs ?? 10_000) / 1000)}
+                calm={ctrl.settings.calm}
+                highContrast={ctrl.settings.highContrast}
+                sizePx={148}
+              />
+            </div>
+
             <Trigger
               buttonRef={triggerBtnRef}
               listening={ctrl.listening}

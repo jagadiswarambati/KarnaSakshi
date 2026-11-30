@@ -7,6 +7,7 @@ import { SettingsProvider, useSettings } from './engine/settings.tsx';
 import { getCatalogue } from './i18n/index.ts';
 import { HomePage } from './pages/HomePage.tsx';
 import { useRoute } from './router.ts';
+import { BackgroundHost } from './three/BackgroundHost.tsx';
 
 function AppShell() {
   const [route, navigate] = useRoute();
@@ -14,7 +15,8 @@ function AppShell() {
   const t = getCatalogue(lang);
 
   return (
-    <div className="min-h-screen bg-[var(--ink)] text-[var(--paper)]">
+    <div className="relative min-h-screen bg-transparent text-[var(--paper)]">
+      <BackgroundHost />
       <SkipLinks t={t} lang={lang} onNavigate={navigate} />
       <Badge text={t.badge.simulated} lang={lang} />
       <TopBar route={route} onNavigate={navigate} t={t} />

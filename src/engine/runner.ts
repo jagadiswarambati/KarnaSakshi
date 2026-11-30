@@ -38,6 +38,7 @@ export interface RunnerDeps {
   onMetaCommand: (cmd: MetaCommand) => void;
   onAnnouncement: (text: string, options?: { assertive?: boolean; name?: string | null }) => void;
   onSoundCue: (cue: 'alertSeen' | 'difference' | 'saved' | 'undo') => void;
+  onSpeakingChange?: (speaking: boolean, boundaryTick?: number) => void;
   onStateChange: (snapshot: RunnerSnapshot) => void;
   clock?: () => number;
 }
@@ -208,7 +209,18 @@ export function createRunner(
       if (startedPerfMs !== undefined && typeof performance !== 'undefined') {
         snapshot.answerStartMs = Math.round(performance.now() - startedPerfMs);
       }
-      void deps.tts.speak(interpreted.speech);
+      deps.onSpeakingChange?.(true, 0);
+      let ticks = 0;
+      void deps.tts
+        .speak(interpreted.speech, {
+          onBoundary: () => {
+            ticks += 1;
+            deps.onSpeakingChange?.(true, ticks);
+          },
+        })
+        .finally(() => {
+          deps.onSpeakingChange?.(false, ticks);
+        });
       deps.onAnnouncement(interpreted.speech, {
         assertive: state.phase === 'AWAIT_CONFIRM',
         name: state.lastCustomerName,
@@ -291,7 +303,18 @@ export function createRunner(
 
     replayLastSpeech() {
       if (!snapshot.lastSpeech || !flags.privateMode) return;
-      void deps.tts.speak(snapshot.lastSpeech);
+      deps.onSpeakingChange?.(true, 0);
+      let ticks = 0;
+      void deps.tts
+        .speak(snapshot.lastSpeech, {
+          onBoundary: () => {
+            ticks += 1;
+            deps.onSpeakingChange?.(true, ticks);
+          },
+        })
+        .finally(() => {
+          deps.onSpeakingChange?.(false, ticks);
+        });
     },
 
     dispose() {

@@ -1,5 +1,7 @@
+import { useSettings } from '../engine/settings.tsx';
 import type { Catalogue, Lang } from '../i18n/index.ts';
 import type { AppRoute } from '../router.ts';
+import { VoiceOrb } from '../three/VoiceOrb.tsx';
 
 interface HeroProps {
   t: Catalogue;
@@ -8,10 +10,12 @@ interface HeroProps {
 }
 
 /**
- * Section 1: Hero (100svh) with LCP-safe inline SVG voice orb placeholder,
- * headline option A, bilingual subline, and three action buttons.
+ * Section 1: Hero (100svh) with LCP-safe inline SVG voice orb placeholder
+ * that upgrades lazily to the WebGL VoiceOrb after first paint.
  */
 export function Hero({ t, lang, onNavigate }: HeroProps) {
+  const { calm, highContrast } = useSettings();
+
   return (
     <section
       aria-labelledby="hero-heading"
@@ -67,35 +71,12 @@ export function Hero({ t, lang, onNavigate }: HeroProps) {
         </div>
 
         <div className="flex justify-center md:col-span-4">
-          <svg
-            width="220"
-            height="220"
-            viewBox="0 0 220 220"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            role="img"
-            aria-label={t.home.orbLabel}
-            className="max-w-full"
-          >
-            <defs>
-              <radialGradient id="ks-orb-glow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#FF8F1F" stopOpacity="0.45" />
-                <stop offset="65%" stopColor="#3DD6C0" stopOpacity="0.16" />
-                <stop offset="100%" stopColor="#0C1024" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <circle cx="110" cy="110" r="104" fill="url(#ks-orb-glow)" />
-            <circle cx="110" cy="110" r="78" stroke="#FF8F1F" strokeWidth="2.5" strokeOpacity="0.55" />
-            <circle cx="110" cy="110" r="56" stroke="#3DD6C0" strokeWidth="2" strokeDasharray="6 6" />
-            <circle cx="110" cy="110" r="34" fill="#151B3A" stroke="#FF8F1F" strokeWidth="3" />
-            <path
-              d="M95 110h6l4-10 5 20 5-14 4 4h6"
-              stroke="#3DD6C0"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <VoiceOrb
+            state="idle"
+            calm={calm}
+            highContrast={highContrast}
+            sizePx={220}
+          />
         </div>
       </div>
     </section>

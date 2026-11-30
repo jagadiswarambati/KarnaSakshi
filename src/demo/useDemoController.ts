@@ -47,6 +47,9 @@ export function useDemoController(t: Catalogue) {
   const [activeTab, setActiveTab] = useState<'alerts' | 'ledger' | 'receipt'>('alerts');
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [ttsSpeaking, setTtsSpeaking] = useState(false);
+  const [ttsBoundaryTick, setTtsBoundaryTick] = useState(0);
+  const [thinking, setThinking] = useState(false);
 
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -82,6 +85,13 @@ export function useDemoController(t: Catalogue) {
           const res = earconRef.current.play(cue);
           if (res.caption) setEarconCaption(res.caption);
           hapticsRef.current.trigger(cue, settingsRef.current.calm);
+        },
+        onSpeakingChange: (speakingNow, boundaryTick = 0) => {
+          setTtsSpeaking(speakingNow);
+          if (speakingNow) {
+            setThinking(false);
+          }
+          setTtsBoundaryTick((prev) => (boundaryTick > 0 ? prev + 1 : prev));
         },
         onStateChange: (snap) => {
           setSnapshot(snap);
@@ -158,8 +168,10 @@ export function useDemoController(t: Catalogue) {
         setInterimText('');
         setFinalText(chosen.transcript);
         setConfidence(chosen.confidence);
+        setThinking(true);
         announce(`${tRef.current.demo.youSaidPrefix} ${chosen.transcript}`);
         runnerRef.current?.dispatchUtterance(chosen.transcript);
+        window.setTimeout(() => setThinking(false), 220);
       },
       onError: (key) => {
         const table = tRef.current.errors as Record<string, string>;
@@ -245,9 +257,23 @@ export function useDemoController(t: Catalogue) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [listening, settings, snapshot.engineState.phase, snapshot.engineState.undoEntryId, stopListening, submitText]);
 
+  const orbState = listening
+    ? ('listening' as const)
+    : thinking
+      ? ('thinking' as const)
+      : ttsSpeaking
+        ? ('speaking' as const)
+        : snapshot.engineState.phase === 'AWAIT_CONFIRM'
+          ? ('confirm-waiting' as const)
+          : snapshot.engineState.undoEntryId
+            ? ('saved' as const)
+            : ('idle' as const);
+
   return {
     settings,
     snapshot,
+    orbState,
+    ttsBoundaryTick,
     listening,
     interimText,
     finalText,
