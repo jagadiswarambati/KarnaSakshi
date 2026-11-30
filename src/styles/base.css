@@ -3,16 +3,26 @@ html {
 }
 
 :root {
+  color-scheme: light;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+:root[data-contrast="high"] {
   color-scheme: dark;
-  background-color: var(--ink);
-  color: var(--paper);
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    color-scheme: dark;
+  }
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--ink);
-  color: var(--paper);
+  background-color: var(--bg);
+  color: var(--text);
   font-family: var(--font-latin-body);
   font-size: var(--step-0);
   line-height: var(--lh-latin-body);
@@ -21,7 +31,7 @@ body {
 h1, h2, h3, .font-display {
   font-family: var(--font-latin-display);
   line-height: var(--lh-latin-display);
-  font-variation-settings: "SOFT" 50;
+  font-variation-settings: "SOFT" 40;
 }
 
 [lang="hi"] {
@@ -64,8 +74,8 @@ h1, h2, h3, .font-display {
   align-items: center;
   padding: 0.75rem 1.25rem;
   border-radius: var(--r-sm);
-  background-color: var(--saffron);
-  color: var(--ink);
+  background-color: var(--g-blue);
+  color: var(--on-accent);
   font-weight: 700;
   text-decoration: none;
   pointer-events: auto;
@@ -75,7 +85,7 @@ h1, h2, h3, .font-display {
   position: static;
 }
 
-/* Surface panel helper so high-contrast mode enforces 2 px solid borders */
+/* Clean tonal surface panel */
 .ks-panel {
   background-color: var(--surface);
   border: var(--surface-border-width) solid var(--surface-border-color);
@@ -83,13 +93,13 @@ h1, h2, h3, .font-display {
 }
 
 .khata-slip {
-  background-color: var(--raised);
+  background-color: var(--paper-slip);
   border: var(--surface-border-width) solid var(--surface-border-color);
   background-image: repeating-linear-gradient(
     to bottom,
     transparent,
     transparent 27px,
-    rgba(245, 238, 220, 0.08) 28px
+    rgba(32, 33, 36, 0.06) 28px
   );
 }
 
@@ -105,20 +115,40 @@ h1, h2, h3, .font-display {
 .stripe-difference {
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(243, 201, 105, 0.14),
-    rgba(243, 201, 105, 0.14) 6px,
+    rgba(251, 188, 4, 0.14),
+    rgba(251, 188, 4, 0.14) 6px,
     transparent 6px,
     transparent 12px
   );
 }
 
-/* Persistent badge positioning: top safe-area strip on mobile, bottom-left fixed on desktop */
+/* Subtle Google 4-color orbital motion for modern non-slop accents */
+@keyframes ks-orbit-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ks-float-gentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.ks-orbit-ring {
+  animation: ks-orbit-slow 26s linear infinite;
+  transform-origin: center;
+}
+
+.ks-float-gentle {
+  animation: ks-float-gentle 5s ease-in-out infinite;
+}
+
+/* Persistent badge positioning: top safe-area banner on mobile, bottom-left fixed pill on desktop */
 .ks-badge-shell {
-  position: sticky;
-  top: 0;
-  z-index: 60;
-  background-color: var(--ink);
-  padding: max(0.5rem, env(safe-area-inset-top)) 0.75rem 0.25rem;
+  position: relative;
+  z-index: 40;
+  background-color: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: max(0.5rem, env(safe-area-inset-top)) 0.75rem 0.45rem;
 }
 
 @media (min-width: 900px) {
@@ -128,6 +158,7 @@ h1, h2, h3, .font-display {
     bottom: 1rem;
     left: 1rem;
     background-color: transparent;
+    border-bottom: none;
     padding: 0;
   }
 }
@@ -147,7 +178,7 @@ h1, h2, h3, .font-display {
   transition: opacity var(--dur-2, 200ms) var(--ease-out, ease-out);
   background: radial-gradient(
     240px circle at var(--glow-x, 50%) var(--glow-y, 50%),
-    rgba(255, 143, 31, 0.12),
+    rgba(25, 103, 210, 0.09),
     transparent 70%
   );
 }
@@ -157,6 +188,60 @@ h1, h2, h3, .font-display {
 ::view-transition-new(root) {
   animation-duration: var(--dur-3, 320ms);
   animation-timing-function: var(--ease-out, ease-out);
+}
+
+/* Progressive scroll reveals on landing sections (off under Calm mode or reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  [data-progressive-scroll="on"] .ks-reveal {
+    opacity: 0;
+    transition:
+      opacity 520ms var(--ease-out, cubic-bezier(0.165, 0.84, 0.44, 1)),
+      transform 560ms var(--ease-out, cubic-bezier(0.165, 0.84, 0.44, 1)),
+      clip-path 600ms var(--ease-out, cubic-bezier(0.165, 0.84, 0.44, 1));
+  }
+
+  [data-progressive-scroll="on"] .ks-reveal[data-reveal-kind="problem"] {
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+
+  [data-progressive-scroll="on"] .ks-reveal[data-reveal-kind="moment"] {
+    transform: translate3d(24px, 0, 0);
+  }
+
+  [data-progressive-scroll="on"] .ks-reveal[data-reveal-kind="privacy"] {
+    transform: scale(0.975);
+  }
+
+  [data-progressive-scroll="on"] .ks-reveal[data-reveal-kind="trust"] {
+    transform: translate3d(-18px, 0, 0);
+  }
+
+  [data-progressive-scroll="on"] .ks-reveal[data-reveal-kind="ledger"] {
+    clip-path: inset(0 0 18% 0);
+    transform: translate3d(0, 12px, 0);
+  }
+
+  [data-progressive-scroll="on"] .ks-reveal[data-reveal-kind="roadmap"] {
+    transform: translate3d(0, 16px, 0);
+  }
+
+  [data-progressive-scroll="on"] .ks-reveal[data-reveal-kind="cta"] {
+    transform: scale(0.965);
+  }
+
+  [data-progressive-scroll="on"] .ks-reveal.is-revealed,
+  [data-progressive-scroll="on"] .ks-reveal:focus-within,
+  [data-progressive-scroll="on"] .ks-reveal:target {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.calm-mode [data-progressive-scroll="on"] .ks-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
 }
 
 /* Respect OS reduced-motion preference */

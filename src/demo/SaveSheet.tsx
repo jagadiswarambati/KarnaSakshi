@@ -86,30 +86,30 @@ export function SaveSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby="save-sheet-heading"
-        className="w-full max-w-xl space-y-4 rounded-[var(--r-xl)] border-2 border-[var(--honey)] bg-[var(--raised)] p-6 shadow-2xl"
+        className="w-full max-w-xl space-y-4 rounded-[var(--r-xl)] border-2 border-[var(--g-yellow)] bg-[var(--bg)] p-6 shadow-2xl"
       >
         <div className="flex items-center justify-between gap-4">
           <h2
             id="save-sheet-heading"
             ref={headingRef}
             tabIndex={-1}
-            className="text-xl font-bold text-[var(--honey)]"
+            className="text-xl font-bold text-[var(--g-yellow-ink)]"
           >
             {t.demo.saveSheetTitle}
           </h2>
-          <span className="rounded-full border border-[var(--honey)] px-3 py-1 text-sm font-bold text-[var(--honey)]">
+          <span className="rounded-full border border-[var(--g-yellow)] bg-[var(--g-yellow-soft)] px-3 py-1 text-sm font-bold text-[var(--g-yellow-ink)]">
             {remainingSec} s
           </span>
         </div>
 
-        <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--ink)]">
+        <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--border)]">
           <div
-            className="h-full bg-[var(--honey)]"
+            className="h-full bg-[var(--g-yellow)]"
             style={{ width: `${pct}%` }}
           />
         </div>
 
-        <p className="text-lg text-[var(--paper)]">
+        <p className="text-lg font-medium text-[var(--text)]">
           {showFigures ? (
             `${pendingEntry.name} · ₹${pendingEntry.amount}`
           ) : (
@@ -121,14 +121,14 @@ export function SaveSheet({
           <button
             type="button"
             onClick={onHaan}
-            className="min-h-14 flex-1 rounded-full bg-[var(--teal)] px-6 text-lg font-bold text-[var(--ink)]"
+            className="min-h-14 flex-1 rounded-full bg-[var(--g-green)] px-6 text-lg font-bold text-[var(--on-accent)] hover:opacity-95"
           >
             {t.demo.haanBtn}
           </button>
           <button
             type="button"
             onClick={onNahi}
-            className="min-h-14 flex-1 rounded-full border-2 border-[var(--muted)] bg-[var(--ink)] px-6 text-lg font-bold text-[var(--paper)]"
+            className="min-h-14 flex-1 rounded-full border-2 border-[var(--border)] bg-[var(--bg)] px-6 text-lg font-bold text-[var(--text)] hover:bg-[var(--surface)]"
           >
             {t.demo.nahiBtn}
           </button>

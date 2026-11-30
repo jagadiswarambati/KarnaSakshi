@@ -76,35 +76,35 @@ export function ShortcutsModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="shortcuts-dialog-title"
-        className="w-full max-w-lg space-y-4 rounded-[var(--r-md)] border-2 border-[var(--focus)] bg-[var(--surface)] p-6 shadow-2xl"
+        className="w-full max-w-lg space-y-4 rounded-[var(--r-md)] border-2 border-[var(--focus)] bg-[var(--bg)] p-6 shadow-2xl"
       >
         <div className="flex items-center justify-between gap-3">
-          <h2 id="shortcuts-dialog-title" className="text-xl font-bold text-[var(--paper)]">
+          <h2 id="shortcuts-dialog-title" className="text-xl font-bold text-[var(--text)]">
             {t.shortcuts.title}
           </h2>
           <button
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            className="min-h-12 rounded-full border border-[var(--muted)] px-4 py-2 text-sm font-semibold text-[var(--paper)]"
+            className="min-h-12 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface)]"
           >
             {t.shortcuts.close}
           </button>
         </div>
 
-        <dl className="divide-y divide-[var(--raised)] text-sm">
+        <dl className="divide-y divide-[var(--border)] text-sm">
           {rows.map(([keyLabel, desc]) => (
             <div key={keyLabel} className="flex items-center justify-between gap-4 py-2">
-              <dt className="rounded-[var(--r-sm)] border border-[var(--muted)] bg-[var(--ink)] px-2 py-0.5 font-mono text-xs text-[var(--honey)]">
+              <dt className="rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--g-blue-ink)]">
                 {keyLabel}
               </dt>
-              <dd className="text-right text-[var(--paper)]">{desc}</dd>
+              <dd className="text-right text-[var(--text)]">{desc}</dd>
             </div>
           ))}
         </dl>

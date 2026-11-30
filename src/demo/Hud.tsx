@@ -40,16 +40,16 @@ export function Hud({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-12 w-full items-center justify-between gap-3 text-left font-semibold text-[var(--paper)]"
+        className="flex min-h-12 w-full items-center justify-between gap-3 text-left font-semibold text-[var(--text)]"
       >
         <span>{t.demo.hudTitle}</span>
         {open ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
       </button>
 
       {open && (
-        <div className="mt-4 space-y-3 border-t border-[var(--surface-border-color)] pt-4 text-sm">
+        <div className="mt-4 space-y-3 border-t border-[var(--border)] pt-4 text-sm">
           {meterUnavailable ? (
-            <p className="rounded-[var(--r-sm)] border border-[var(--honey)] bg-[var(--ink)] px-3 py-2 text-[var(--honey)]">
+            <p className="rounded-[var(--r-sm)] border border-[var(--g-yellow)] bg-[var(--g-yellow-soft)] px-3 py-2 font-medium text-[var(--g-yellow-ink)]">
               {t.errors.meter_unavailable}
             </p>
           ) : (
@@ -58,9 +58,9 @@ export function Hud({
                 <span className="text-[var(--muted)]">{t.demo.hudLevel}</span>
                 <span>{meter.levelDb.toFixed(1)} dBFS</span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--ink)]">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--border)]">
                 <div
-                  className="h-full bg-[var(--saffron)]"
+                  className="h-full bg-[var(--g-blue)]"
                   style={{ width: `${barPct}%` }}
                 />
               </div>

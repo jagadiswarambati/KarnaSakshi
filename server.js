@@ -165,7 +165,8 @@ export function createAppServer(options = {}) {
       return;
     }
 
-    if (rawPath === '/' || rawPath === '/demo') {
+    const routePath = rawPath.length > 1 && rawPath.endsWith('/') ? rawPath.slice(0, -1) : rawPath;
+    if (routePath === '/' || routePath === '/demo' || routePath === '/privacy' || routePath === '/terms') {
       const indexFile = path.join(distDir, 'index.html');
       if (!sendFile(res, indexFile, isHead)) {
         sendText(res, 404, 'text/plain; charset=utf-8', 'Not Found', isHead);

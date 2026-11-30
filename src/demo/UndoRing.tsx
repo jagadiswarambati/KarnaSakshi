@@ -30,7 +30,7 @@ export function UndoRing({
   return (
     <section
       aria-label={t.demo.wapasBtn}
-      className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--r-md)] border-2 border-[var(--teal)] bg-[var(--ink)] p-4"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--r-md)] border-2 border-[var(--g-green)] bg-[var(--g-green-soft)] p-4"
     >
       <div className="flex items-center gap-3">
         <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
@@ -39,7 +39,7 @@ export function UndoRing({
             cy="20"
             r={radius}
             fill="none"
-            stroke="var(--surface)"
+            stroke="var(--border)"
             strokeWidth="4"
           />
           <circle
@@ -47,7 +47,7 @@ export function UndoRing({
             cy="20"
             r={radius}
             fill="none"
-            stroke="var(--teal)"
+            stroke="var(--g-green)"
             strokeWidth="4"
             strokeDasharray={circumference}
             strokeDashoffset={circumference * (1 - fraction)}
@@ -55,15 +55,15 @@ export function UndoRing({
           />
         </svg>
         <div>
-          <p className="font-semibold text-[var(--teal)]">{t.demo.undoPrompt}</p>
-          <p className="text-xs text-[var(--muted)]">{remainingSec} s</p>
+          <p className="font-semibold text-[var(--g-green-ink)]">{t.demo.undoPrompt}</p>
+          <p className="text-xs font-medium text-[var(--text)]">{remainingSec} s</p>
         </div>
       </div>
 
       <button
         type="button"
         onClick={onWapas}
-        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--teal)] px-5 py-2 font-bold text-[var(--ink)]"
+        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--g-green)] px-5 py-2 font-bold text-[var(--on-accent)] hover:opacity-95"
       >
         <RotateCcw size={16} aria-hidden="true" />
         <span>{t.demo.wapasBtn}</span>

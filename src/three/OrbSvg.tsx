@@ -10,8 +10,8 @@ const DEFAULT_LABELS: Record<VoiceOrbState, string> = {
 };
 
 /**
- * LCP-safe inline SVG voice orb placeholder & reduced-motion / fallback renderer.
- * Displays decorative SVG (aria-hidden) plus explicit text status and static progress bars.
+ * LCP-safe inline SVG voice orb placeholder & reduced-motion / fallback renderer
+ * styled in the pure-white Google 4-color palette with gentle orbit markers when motion is allowed.
  */
 export function OrbSvg({
   state,
@@ -26,10 +26,17 @@ export function OrbSvg({
 }: VoiceOrbInput & { showStaticStatus?: boolean }) {
   const ringColor =
     state === 'confirm-waiting'
-      ? '#F3C969'
+      ? 'var(--g-yellow, #FBBC04)'
       : state === 'saved'
-        ? '#3DD6C0'
-        : '#FF8F1F';
+        ? 'var(--g-green, #137333)'
+        : state === 'listening'
+          ? 'var(--g-red, #C5221F)'
+          : 'var(--g-blue, #1967D2)';
+
+  const secondaryColor =
+    state === 'saved'
+      ? 'var(--g-blue, #1967D2)'
+      : 'var(--g-green, #137333)';
 
   const statusText =
     state === 'confirm-waiting'
@@ -58,19 +65,26 @@ export function OrbSvg({
       >
         <defs>
           <radialGradient id="ks-svg-orb-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={ringColor} stopOpacity="0.45" />
-            <stop offset="65%" stopColor="#3DD6C0" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#0C1024" stopOpacity="0" />
+            <stop offset="0%" stopColor="#E8F0FE" stopOpacity="0.95" />
+            <stop offset="65%" stopColor="#E6F4EA" stopOpacity="0.4" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </radialGradient>
         </defs>
-        <circle cx="110" cy="110" r="104" fill="url(#ks-svg-orb-glow)" />
-        <circle cx="110" cy="110" r="78" stroke={ringColor} strokeWidth="2.5" strokeOpacity="0.65" />
-        <circle cx="110" cy="110" r="56" stroke="#3DD6C0" strokeWidth="2" strokeDasharray="6 6" />
-        <circle cx="110" cy="110" r="34" fill="#151B3A" stroke={ringColor} strokeWidth="3" />
+        <circle cx="110" cy="110" r="102" fill="url(#ks-svg-orb-glow)" />
+        <g className={calm ? undefined : 'ks-orbit-ring'}>
+          <circle cx="110" cy="110" r="82" stroke="var(--border, #DADCE0)" strokeWidth="1.5" strokeDasharray="4 6" />
+          <circle cx="110" cy="28" r="5" fill="var(--g-blue, #1967D2)" />
+          <circle cx="192" cy="110" r="4.5" fill="var(--g-red, #C5221F)" />
+          <circle cx="110" cy="192" r="5" fill="var(--g-yellow, #FBBC04)" />
+          <circle cx="28" cy="110" r="4.5" fill="var(--g-green, #137333)" />
+        </g>
+        <circle cx="110" cy="110" r="64" stroke={ringColor} strokeWidth="2.5" strokeOpacity="0.8" />
+        <circle cx="110" cy="110" r="50" stroke={secondaryColor} strokeWidth="2" strokeDasharray="7 5" />
+        <circle cx="110" cy="110" r="36" fill="var(--bg, #FFFFFF)" stroke={ringColor} strokeWidth="3.5" />
         <path
           d="M95 110h6l4-10 5 20 5-14 4 4h6"
           stroke={ringColor}
-          strokeWidth="3"
+          strokeWidth="3.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -78,9 +92,9 @@ export function OrbSvg({
 
       {(showStaticStatus || calm) && (
         <div className="flex w-44 flex-col items-center gap-1 text-center">
-          <span className="text-xs font-semibold text-[var(--paper)]">{statusText}</span>
+          <span className="text-xs font-semibold text-[var(--text)]">{statusText}</span>
           {progressPct !== null && (
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--ink)]">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]">
               <div
                 className="h-full"
                 style={{ width: `${progressPct}%`, backgroundColor: ringColor }}

@@ -5,7 +5,7 @@ interface LogoIconProps {
 }
 
 /**
- * Rounded-square (#0C1024, r=28) tile variant of the KarnaSakshi ear-witness icon.
+ * Rounded-square pure-white bordered tile variant of the KarnaSakshi ear-witness icon.
  */
 export function LogoIcon({ size = 48, className = '', title }: LogoIconProps) {
   return (
@@ -20,25 +20,26 @@ export function LogoIcon({ size = 48, className = '', title }: LogoIconProps) {
       aria-label={title}
       aria-hidden={title ? undefined : true}
     >
-      <rect width="120" height="120" rx="28" fill="#0C1024" />
+      <rect x="2" y="2" width="116" height="116" rx="26" fill="var(--bg, #FFFFFF)" stroke="var(--border, #DADCE0)" strokeWidth="4" />
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
         <path
-          stroke="#FF8F1F"
+          stroke="var(--g-blue, #1967D2)"
           strokeWidth="7"
           d="M68 20C44 14 26 32 28 56c1 18 10 24 14 36 3 9 15 10 20 2"
         />
         <path
-          stroke="#FF8F1F"
+          stroke="var(--g-blue, #1967D2)"
           strokeWidth="6.5"
           d="M46 58C46 45 59 41 65 50c4 7-5 18-1 22"
         />
         <path
-          stroke="#3DD6C0"
+          stroke="var(--g-green, #137333)"
           strokeWidth="5.5"
           d="M64 72h5l4-13 5 26 5-19 4 6h3"
         />
       </g>
-      <circle cx="100" cy="72" r="5.5" fill="#F5EEDC" />
+      <circle cx="100" cy="72" r="6" fill="var(--g-red, #C5221F)" />
+      <circle cx="100" cy="72" r="2.5" fill="var(--g-yellow, #FBBC04)" />
     </svg>
   );
 }

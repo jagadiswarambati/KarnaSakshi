@@ -48,32 +48,33 @@ const css = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/tokens.css')
 const rootMatch = css.match(/:root\s*\{([\s\S]*?)\n\}/);
 const hcMatch = css.match(/:root\[data-contrast="high"\]\s*\{([\s\S]*?)\n\}/);
 
-test('tokens.css defines base and high-contrast theme blocks', () => {
+test('tokens.css defines pure-white base and high-contrast theme blocks', () => {
   assert.ok(rootMatch, 'Expected :root token block');
   assert.ok(hcMatch, 'Expected :root[data-contrast="high"] token block');
 });
 
-test('base theme color tokens meet WCAG contrast minimums', () => {
+test('pure-white Google-inspired tokens meet WCAG 2.2 AA/AAA contrast minimums', () => {
   const v = extractVars(rootMatch[1]);
-  assert.ok(contrastRatio(v.paper, v.ink) >= 15, 'paper/ink >= 15');
-  assert.ok(contrastRatio(v.muted, v.ink) >= 7, 'muted/ink >= 7');
-  assert.ok(contrastRatio(v.saffron, v.ink) >= 7, 'saffron/ink >= 7');
-  assert.ok(contrastRatio(v.teal, v.ink) >= 9, 'teal/ink >= 9');
-  assert.ok(contrastRatio(v.honey, v.ink) >= 10, 'honey/ink >= 10');
-  assert.ok(contrastRatio(v.focus, v.ink) >= 8, 'focus/ink >= 8');
-  assert.ok(contrastRatio(v.ink, v.saffron) >= 7, 'ink-on-saffron >= 7');
+  assert.equal(v.bg, '#FFFFFF');
+  assert.ok(contrastRatio(v.text, v.bg) >= 15, 'text/bg >= 15');
+  assert.ok(contrastRatio(v.text, v.surface) >= 14, 'text/surface >= 14');
+  assert.ok(contrastRatio(v.muted, v.bg) >= 7, 'muted/bg >= 7');
   assert.ok(contrastRatio(v.muted, v.surface) >= 7, 'muted/surface >= 7');
-  assert.ok(contrastRatio(v.muted, v.raised) >= 7, 'muted/raised >= 7');
-  assert.ok(contrastRatio(v.saffron, v.surface) >= 7, 'saffron/surface >= 7');
-  assert.ok(contrastRatio(v.teal, v.surface) >= 9, 'teal/surface >= 9');
-  assert.ok(contrastRatio(v.honey, v.raised) >= 9, 'honey/raised >= 9');
-  assert.ok(contrastRatio(v.ink, v.teal) >= 9, 'ink-on-teal >= 9');
-  assert.ok(contrastRatio(v.ink, v.honey) >= 10, 'ink-on-honey >= 10');
+  assert.ok(contrastRatio(v['g-blue'], v.bg) >= 4.5, 'g-blue/bg >= 4.5');
+  assert.ok(contrastRatio(v['on-accent'], v['g-blue']) >= 4.5, 'white on g-blue >= 4.5');
+  assert.ok(contrastRatio(v['g-red'], v.bg) >= 4.5, 'g-red/bg >= 4.5');
+  assert.ok(contrastRatio(v['on-accent'], v['g-red']) >= 4.5, 'white on g-red >= 4.5');
+  assert.ok(contrastRatio(v['g-green'], v.bg) >= 4.5, 'g-green/bg >= 4.5');
+  assert.ok(contrastRatio(v['on-accent'], v['g-green']) >= 4.5, 'white on g-green >= 4.5');
+  assert.ok(contrastRatio(v['g-yellow-ink'], v.bg) >= 4.5, 'g-yellow-ink/bg >= 4.5');
+  assert.ok(contrastRatio(v['g-yellow-ink'], v['g-yellow-soft']) >= 4.5, 'g-yellow-ink/soft >= 4.5');
+  assert.ok(contrastRatio(v['on-yellow'], v['g-yellow']) >= 10, 'ink on g-yellow >= 10');
+  assert.ok(contrastRatio(v.focus, v.bg) >= 8, 'focus/bg >= 8');
 });
 
 test('high-contrast theme text on black achieves >= 21', () => {
   const hc = extractVars(hcMatch[1]);
-  assert.equal(hc.ink, '#000000');
-  assert.equal(hc.paper, '#FFFFFF');
-  assert.ok(contrastRatio(hc.paper, hc.ink) >= 21, 'high-contrast paper/black >= 21');
+  assert.equal(hc.bg, '#000000');
+  assert.equal(hc.text, '#FFFFFF');
+  assert.ok(contrastRatio(hc.text, hc.bg) >= 21, 'high-contrast text/black >= 21');
 });

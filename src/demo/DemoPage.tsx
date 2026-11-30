@@ -79,14 +79,14 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
   return (
     <main ref={demoRootRef} id="main-content" tabIndex={-1} className="mx-auto max-w-6xl space-y-6 px-4 py-6 pb-24" lang={lang}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-bold text-[var(--paper)]" style={{ fontSize: 'var(--step-2)' }}>
+        <h1 className="font-bold text-[var(--text)]" style={{ fontSize: 'var(--step-2)' }}>
           {t.demo.heading}
         </h1>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => ctrl.setPaletteOpen(true)}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--muted)] px-4 py-2 text-sm text-[var(--paper)]"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)]"
           >
             <CommandIcon size={16} aria-hidden="true" />
             <span>{t.shortcuts.paletteLabel}</span>
@@ -95,7 +95,7 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
             ref={shortcutsBtnRef}
             type="button"
             onClick={() => ctrl.setShortcutsOpen(true)}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--muted)] px-4 py-2 text-sm text-[var(--paper)]"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)]"
           >
             <HelpCircle size={16} aria-hidden="true" />
             <span>{t.shortcuts.openLabel}</span>
@@ -106,7 +106,7 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
               e.preventDefault();
               onNavigate('/');
             }}
-            className="inline-flex min-h-12 items-center rounded-full border border-[var(--muted)] px-4 py-2 text-sm text-[var(--paper)] no-underline"
+            className="inline-flex min-h-12 items-center rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-medium text-[var(--text)] no-underline hover:bg-[var(--surface)]"
           >
             {t.nav.home}
           </a>
@@ -114,12 +114,12 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
       </div>
 
       {storageBlocked && (
-        <p role="status" className="rounded-[var(--r-sm)] border border-[var(--honey)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--honey)]">
+        <p role="status" className="rounded-[var(--r-sm)] border border-[var(--g-yellow)] bg-[var(--g-yellow-soft)] px-4 py-3 text-sm font-medium text-[var(--g-yellow-ink)]">
           {t.errors.storageBlocked}
         </p>
       )}
       {ctrl.snapshot.corruptRecovered && (
-        <p role="status" className="rounded-[var(--r-sm)] border border-[var(--honey)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--honey)]">
+        <p role="status" className="rounded-[var(--r-sm)] border border-[var(--g-yellow)] bg-[var(--g-yellow-soft)] px-4 py-3 text-sm font-medium text-[var(--g-yellow-ink)]">
           {t.demo.corruptNotice}
         </p>
       )}
@@ -145,7 +145,7 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
           type="button"
           onClick={ctrl.replay}
           disabled={!ctrl.snapshot.lastSpeech || !privateMode}
-          className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--muted)] px-4 py-2 text-sm font-semibold text-[var(--paper)] disabled:opacity-50"
+          className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface)] disabled:opacity-50"
         >
           <Volume2 size={16} aria-hidden="true" />
           <span>{t.demo.replayBtn}</span>
@@ -233,7 +233,7 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
               </p>
             )}
             {ctrl.sttError && (
-              <p role="status" className="rounded-[var(--r-sm)] border border-[var(--honey)] bg-[var(--ink)] px-3 py-2 text-sm text-[var(--honey)]">
+              <p role="status" className="rounded-[var(--r-sm)] border border-[var(--g-red)] bg-[var(--g-red-soft)] px-3 py-2 text-sm font-medium text-[var(--g-red-ink)]">
                 {ctrl.sttError}
               </p>
             )}
@@ -246,7 +246,7 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
               }}
               className="space-y-2"
             >
-              <label htmlFor="typed-utterance" className="block text-sm text-[var(--muted)]">
+              <label htmlFor="typed-utterance" className="block text-sm font-medium text-[var(--muted)]">
                 {t.demo.typeLabel}
               </label>
               <div className="flex gap-2">
@@ -256,11 +256,11 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
                   value={typedInput}
                   onChange={(e) => setTypedInput(e.target.value)}
                   placeholder={t.demo.typePlaceholder}
-                  className="min-h-12 min-w-0 flex-1 rounded-[var(--r-sm)] border border-[var(--muted)] bg-[var(--ink)] px-3 text-[var(--paper)]"
+                  className="min-h-12 min-w-0 flex-1 rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--bg)] px-3 text-[var(--text)] placeholder:text-[var(--muted)]"
                 />
                 <button
                   type="submit"
-                  className="min-h-12 rounded-[var(--r-sm)] bg-[var(--paper)] px-5 font-bold text-[var(--ink)]"
+                  className="min-h-12 rounded-[var(--r-sm)] bg-[var(--g-blue)] px-5 font-bold text-[var(--on-accent)] hover:bg-[var(--g-blue-ink)]"
                 >
                   {t.demo.sendBtn}
                 </button>
@@ -302,10 +302,10 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
                     ctrl.setActiveTab(nextTab);
                     tabRefs.current[nextTab]?.focus();
                   }}
-                  className={`min-h-12 rounded-full border px-4 py-2 text-sm font-semibold ${
+                  className={`min-h-12 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
                     selected
-                      ? 'border-[var(--saffron)] bg-[var(--saffron)] text-[var(--ink)]'
-                      : 'border-[var(--muted)] bg-[var(--surface)] text-[var(--paper)]'
+                      ? 'border-[var(--g-blue)] bg-[var(--g-blue)] text-[var(--on-accent)]'
+                      : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:bg-[var(--surface)]'
                   }`}
                 >
                   {label}
@@ -383,13 +383,13 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
           fallback={
             <div
               role="status"
-              className="fixed right-4 bottom-4 z-50 flex items-center gap-3 rounded-[var(--r-md)] border-2 border-[var(--honey)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--paper)]"
+              className="fixed right-4 bottom-4 z-50 flex items-center gap-3 rounded-[var(--r-md)] border-2 border-[var(--g-red)] bg-[var(--g-red-soft)] px-4 py-3 text-sm text-[var(--text)] shadow-lg"
             >
               <span>{t.errors.chunkFailed}</span>
               <button
                 type="button"
                 onClick={() => ctrl.setPaletteOpen(false)}
-                className="min-h-12 rounded-full border border-[var(--muted)] px-3 py-1 text-xs font-semibold text-[var(--paper)]"
+                className="min-h-12 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1 text-xs font-semibold text-[var(--text)]"
               >
                 {t.shortcuts.close}
               </button>

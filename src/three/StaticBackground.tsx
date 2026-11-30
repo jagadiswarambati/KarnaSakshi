@@ -3,8 +3,8 @@ interface StaticBackgroundProps {
 }
 
 /**
- * Static CSS gradient + tiled noise.png (4% opacity) fallback background.
- * In high-contrast mode renders solid black with no grain.
+ * Crisp pure-white base background with an ultra-subtle geometric micro-dot pattern.
+ * In high-contrast mode renders solid black with zero texture.
  */
 export function StaticBackground({ highContrast = false }: StaticBackgroundProps) {
   if (highContrast) {
@@ -19,17 +19,13 @@ export function StaticBackground({ highContrast = false }: StaticBackgroundProps
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10"
-      style={{
-        background:
-          'radial-gradient(circle at 25% 20%, rgba(30, 38, 80, 0.72), transparent 55%), linear-gradient(180deg, var(--ink) 0%, var(--surface) 100%)',
-      }}
+      className="pointer-events-none fixed inset-0 -z-10 bg-[var(--bg)]"
     >
       <div
-        className="h-full w-full opacity-40"
+        className="h-full w-full opacity-35"
         style={{
-          backgroundImage: "url('/noise.png')",
-          backgroundRepeat: 'repeat',
+          backgroundImage: 'radial-gradient(var(--border) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
         }}
       />
     </div>

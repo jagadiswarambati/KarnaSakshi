@@ -28,6 +28,30 @@ export function SkipLinks({ t, lang, onNavigate }: SkipLinksProps) {
       >
         {t.nav.skipDemo}
       </a>
+      <a
+        href="/privacy"
+        onClick={(e) => {
+          e.preventDefault();
+          onNavigate('/privacy');
+          const el = document.getElementById('main-content');
+          el?.focus();
+        }}
+        className="skip-link"
+      >
+        {t.nav.skipPrivacy}
+      </a>
+      <a
+        href="/terms"
+        onClick={(e) => {
+          e.preventDefault();
+          onNavigate('/terms');
+          const el = document.getElementById('main-content');
+          el?.focus();
+        }}
+        className="skip-link"
+      >
+        {t.nav.skipTerms}
+      </a>
     </div>
   );
 }

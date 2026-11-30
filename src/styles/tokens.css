@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0C1024;
-  --color-surface: #151B3A;
-  --color-raised: #1E2650;
-  --color-paper: #F5EEDC;
-  --color-muted: #B7BCD6;
-  --color-saffron: #FF8F1F;
-  --color-teal: #3DD6C0;
-  --color-honey: #F3C969;
-  --color-focus: #8AB4FF;
+  --color-bg: #FFFFFF;
+  --color-surface: #F8F9FA;
+  --color-raised: #FFFFFF;
+  --color-text: #202124;
+  --color-muted: #4D5156;
+  --color-border: #DADCE0;
+  --color-g-blue: #1967D2;
+  --color-g-red: #C5221F;
+  --color-g-yellow: #FBBC04;
+  --color-g-green: #137333;
+  --color-focus: #174EA6;
 
   --radius-sm: 8px;
   --radius-md: 16px;
@@ -17,16 +19,34 @@
 }
 
 :root {
-  /* Core colour tokens (WCAG 2.2 AA verified in tests/tokens.test.js) */
-  --ink: #0C1024;
-  --surface: #151B3A;
-  --raised: #1E2650;
-  --paper: #F5EEDC;
-  --muted: #B7BCD6;
-  --saffron: #FF8F1F;
-  --teal: #3DD6C0;
-  --honey: #F3C969;
-  --focus: #8AB4FF;
+  /* Pure-white Google-inspired palette (WCAG 2.2 AA/AAA verified in tests/tokens.test.js) */
+  --bg: #FFFFFF;
+  --surface: #F8F9FA;
+  --raised: #FFFFFF;
+  --paper-slip: #FFFDF7;
+  --text: #202124;
+  --muted: #4D5156;
+  --border: #DADCE0;
+
+  --g-blue: #1967D2;
+  --g-blue-soft: #E8F0FE;
+  --g-blue-ink: #113C82;
+
+  --g-red: #C5221F;
+  --g-red-soft: #FCE8E6;
+  --g-red-ink: #A50E0E;
+
+  --g-yellow: #FBBC04;
+  --g-yellow-soft: #FEF7E0;
+  --g-yellow-ink: #7A4F01;
+
+  --g-green: #137333;
+  --g-green-soft: #E6F4EA;
+  --g-green-ink: #0D652D;
+
+  --focus: #113C82;
+  --on-accent: #FFFFFF;
+  --on-yellow: #111214;
 
   /* Fluid type scale */
   --step--1: clamp(0.83rem, 0.80rem + 0.15vw, 0.94rem);
@@ -67,53 +87,85 @@
   --font-hi-body: "Noto Sans Devanagari Variable", "Instrument Sans Variable", system-ui, sans-serif;
 
   --surface-border-width: 1px;
-  --surface-border-color: var(--raised);
+  --surface-border-color: var(--border);
 }
 
 /* High-contrast theme (explicit setting or OS preference) */
 :root[data-contrast="high"] {
-  --ink: #000000;
+  --bg: #000000;
   --surface: #000000;
   --raised: #000000;
-  --paper: #FFFFFF;
+  --paper-slip: #000000;
+  --text: #FFFFFF;
   --muted: #FFFFFF;
-  --saffron: #FFA033;
-  --teal: #4DFFE0;
-  --honey: #FFE08A;
+  --border: #FFFFFF;
+
+  --g-blue: #7FB2FF;
+  --g-blue-soft: #000000;
+  --g-blue-ink: #7FB2FF;
+
+  --g-red: #FF8A80;
+  --g-red-soft: #000000;
+  --g-red-ink: #FF8A80;
+
+  --g-yellow: #FFE08A;
+  --g-yellow-soft: #000000;
+  --g-yellow-ink: #FFE08A;
+
+  --g-green: #4DFFE0;
+  --g-green-soft: #000000;
+  --g-green-ink: #4DFFE0;
+
   --focus: #7FB2FF;
-  --color-ink: #000000;
+  --on-accent: #000000;
+  --on-yellow: #000000;
+
+  --color-bg: #000000;
   --color-surface: #000000;
   --color-raised: #000000;
-  --color-paper: #FFFFFF;
+  --color-text: #FFFFFF;
   --color-muted: #FFFFFF;
-  --color-saffron: #FFA033;
-  --color-teal: #4DFFE0;
-  --color-honey: #FFE08A;
+  --color-border: #FFFFFF;
+  --color-g-blue: #7FB2FF;
+  --color-g-red: #FF8A80;
+  --color-g-yellow: #FFE08A;
+  --color-g-green: #4DFFE0;
   --color-focus: #7FB2FF;
+
   --surface-border-width: 2px;
   --surface-border-color: #FFFFFF;
 }
 
 @media (prefers-contrast: more) {
   :root {
-    --ink: #000000;
+    --bg: #000000;
     --surface: #000000;
     --raised: #000000;
-    --paper: #FFFFFF;
+    --paper-slip: #000000;
+    --text: #FFFFFF;
     --muted: #FFFFFF;
-    --saffron: #FFA033;
-    --teal: #4DFFE0;
-    --honey: #FFE08A;
+    --border: #FFFFFF;
+
+    --g-blue: #7FB2FF;
+    --g-blue-soft: #000000;
+    --g-blue-ink: #7FB2FF;
+
+    --g-red: #FF8A80;
+    --g-red-soft: #000000;
+    --g-red-ink: #FF8A80;
+
+    --g-yellow: #FFE08A;
+    --g-yellow-soft: #000000;
+    --g-yellow-ink: #FFE08A;
+
+    --g-green: #4DFFE0;
+    --g-green-soft: #000000;
+    --g-green-ink: #4DFFE0;
+
     --focus: #7FB2FF;
-    --color-ink: #000000;
-    --color-surface: #000000;
-    --color-raised: #000000;
-    --color-paper: #FFFFFF;
-    --color-muted: #FFFFFF;
-    --color-saffron: #FFA033;
-    --color-teal: #4DFFE0;
-    --color-honey: #FFE08A;
-    --color-focus: #7FB2FF;
+    --on-accent: #000000;
+    --on-yellow: #000000;
+
     --surface-border-width: 2px;
     --surface-border-color: #FFFFFF;
   }

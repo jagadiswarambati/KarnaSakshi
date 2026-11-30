@@ -55,21 +55,14 @@ export const BG_FRAGMENT_SHADER = /* glsl */ `
     );
     float f = fbm(uv * 1.8 + warp * 1.35);
 
-    vec3 ink = vec3(0.047, 0.063, 0.141);       // #0C1024
-    vec3 surface = vec3(0.082, 0.106, 0.227);   // #151B3A
-    vec3 saffron = vec3(1.0, 0.561, 0.122);     // #FF8F1F
-    vec3 teal = vec3(0.239, 0.839, 0.753);      // #3DD6C0
+    vec3 pureWhite = vec3(1.0, 1.0, 1.0);
+    vec3 softTint = vec3(0.955, 0.972, 0.996);  // #F4F8FE subtle ice blue
+    vec3 warmTint = vec3(0.992, 0.980, 0.945);  // #FDFAF1 whisper warm paper
 
-    vec3 col = mix(ink, surface, smoothstep(0.25, 0.75, f));
-    float aurora = smoothstep(0.58, 0.92, f) * (0.08 + uVoice * 0.07);
-    col += mix(teal, saffron, warp.x) * aurora;
+    vec3 col = mix(pureWhite, softTint, smoothstep(0.35, 0.85, f) * 0.75);
+    float driftWash = smoothstep(0.60, 0.95, f) * (0.35 + uVoice * 0.2);
+    col = mix(col, warmTint, warp.x * driftWash);
 
-    // Vignette smoothstep(0.55..1.0) and subtle 6% film grain
-    float dist = length(vUv - 0.5) * 1.414;
-    col *= 1.0 - smoothstep(0.55, 1.0, dist) * 0.45;
-    float grain = (hash21(vUv * uResolution + fract(uTime * 17.0)) - 0.5) * 0.06;
-    col = clamp(col + grain, 0.0, 0.18);
-
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(clamp(col, 0.93, 1.0), 1.0);
   }
 `;

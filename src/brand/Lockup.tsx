@@ -19,14 +19,14 @@ export function Lockup({ size = 'sm', className = '' }: LockupProps) {
       <LogoIcon size={iconSize} />
       <span className="inline-flex flex-col sm:flex-row sm:items-baseline sm:gap-[0.4em]">
         <span
-          className="font-display font-bold tracking-tight text-[var(--paper)]"
+          className="font-display font-bold tracking-tight text-[var(--text)]"
           style={{ fontSize: latinSize, lineHeight: 'var(--lh-latin-display)' }}
         >
           KarnaSakshi
         </span>
         <span
           lang="hi"
-          className="font-bold text-[var(--saffron)]"
+          className="font-bold text-[var(--g-blue)]"
           style={{
             fontFamily: 'var(--font-hi-display)',
             fontSize: hiSize,

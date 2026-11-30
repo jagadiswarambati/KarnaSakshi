@@ -42,7 +42,7 @@ export function ReceiptCard({ receipt, showFigures, t }: ReceiptCardProps) {
 
   return (
     <section aria-labelledby="receipt-heading" className="ks-panel space-y-4 p-5">
-      <h2 id="receipt-heading" className="text-lg font-bold text-[var(--teal)]">
+      <h2 id="receipt-heading" className="text-lg font-bold text-[var(--g-green-ink)]">
         {t.demo.receiptTitle}
       </h2>
 
@@ -52,11 +52,11 @@ export function ReceiptCard({ receipt, showFigures, t }: ReceiptCardProps) {
         </p>
       ) : (
         <>
-          <div className="space-y-1.5 rounded-[var(--r-md)] border border-[var(--teal)] bg-[var(--ink)] p-4">
-            <span className="inline-block rounded-[var(--r-sm)] bg-[var(--surface)] px-2 py-0.5 text-xs font-semibold text-[var(--teal)]">
+          <div className="space-y-1.5 rounded-[var(--r-md)] border border-[var(--g-green)] bg-[var(--g-green-soft)] p-4">
+            <span className="inline-block rounded-[var(--r-sm)] bg-[var(--bg)] px-2 py-0.5 text-xs font-semibold text-[var(--g-green-ink)]">
               {t.demo.receiptPreview}
             </span>
-            <pre className="whitespace-pre-wrap font-sans text-sm text-[var(--paper)]">
+            <pre className="whitespace-pre-wrap font-sans text-sm text-[var(--text)]">
               {receipt}
             </pre>
           </div>
@@ -66,7 +66,7 @@ export function ReceiptCard({ receipt, showFigures, t }: ReceiptCardProps) {
               <button
                 type="button"
                 onClick={() => void handleShare()}
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--teal)] px-5 py-2 font-bold text-[var(--ink)]"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--g-green)] px-5 py-2 font-bold text-[var(--on-accent)]"
               >
                 <Share2 size={16} aria-hidden="true" />
                 <span>{t.demo.shareReceipt}</span>
@@ -76,7 +76,7 @@ export function ReceiptCard({ receipt, showFigures, t }: ReceiptCardProps) {
                 <button
                   type="button"
                   onClick={() => void handleCopy()}
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--teal)] px-5 py-2 font-bold text-[var(--ink)]"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--g-green)] px-5 py-2 font-bold text-[var(--on-accent)]"
                 >
                   {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
                   <span>{copied ? t.demo.copied : t.demo.copyReceipt}</span>
@@ -85,7 +85,7 @@ export function ReceiptCard({ receipt, showFigures, t }: ReceiptCardProps) {
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-12 items-center rounded-full border border-[var(--teal)] px-5 py-2 font-semibold text-[var(--teal)] no-underline hover:bg-[var(--teal)] hover:text-[var(--ink)]"
+                  className="inline-flex min-h-12 items-center rounded-full border border-[var(--g-green)] bg-[var(--bg)] px-5 py-2 font-semibold text-[var(--g-green-ink)] no-underline hover:bg-[var(--g-green)] hover:text-[var(--on-accent)]"
                 >
                   {t.demo.whatsappLink}
                 </a>

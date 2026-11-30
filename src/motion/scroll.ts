@@ -62,13 +62,13 @@ export function mountLandingScroll({
       });
       problemTl
         .from('.ks-prob-counter', { drawSVG: '0%', duration: 0.25 }, 0)
-        .from('.ks-prob-opt-0', { x: 24, opacity: 0.4, duration: 0.12 }, 0.25)
-        .to('.ks-prob-opt-0', { opacity: 0.35, duration: 0.08 }, 0.37)
-        .from('.ks-prob-opt-1', { x: 24, opacity: 0.4, duration: 0.12 }, 0.45)
+        .from('.ks-prob-opt-0', { x: 24, opacity: 0.72, duration: 0.12 }, 0.25)
+        .to('.ks-prob-opt-0', { opacity: 0.72, duration: 0.08 }, 0.37)
+        .from('.ks-prob-opt-1', { x: 24, opacity: 0.72, duration: 0.12 }, 0.45)
         .from('.ks-prob-crack', { drawSVG: '0%', duration: 0.1 }, 0.52)
-        .to('.ks-prob-opt-1', { opacity: 0.35, duration: 0.08 }, 0.57)
-        .from('.ks-prob-opt-2', { x: 24, opacity: 0.4, duration: 0.12 }, 0.65)
-        .to('.ks-prob-opt-2', { opacity: 0.35, duration: 0.08 }, 0.77)
+        .to('.ks-prob-opt-1', { opacity: 0.72, duration: 0.08 }, 0.57)
+        .from('.ks-prob-opt-2', { x: 24, opacity: 0.72, duration: 0.12 }, 0.65)
+        .to('.ks-prob-opt-2', { opacity: 0.72, duration: 0.08 }, 0.77)
         .from('.ks-prob-closing', { y: 12, opacity: 0, duration: 0.15 }, 0.85);
 
       // 3. 5-second moment: horizontal scroll, end +=400%, scrub 0.7
@@ -186,15 +186,19 @@ export function mountLandingScroll({
   });
 
   mm.add('(max-width: 899px) and (prefers-reduced-motion: no-preference)', () => {
+    // Progressive section reveals are handled by IntersectionObserver + CSS transitions in HomePage.
     const ctx = gsap.context(() => {
-      for (const sec of gsap.utils.toArray<HTMLElement>('main > section', root)) {
-        gsap.from(sec, {
-          opacity: 0,
-          duration: DURATIONS_S.dur2,
-          ease: EASINGS.out,
-          scrollTrigger: { trigger: sec, start: 'top 88%', once: true },
-        });
-      }
+      gsap.from('.ks-trust-strike', {
+        drawSVG: '0%',
+        duration: 0.45,
+        ease: EASINGS.out,
+        scrollTrigger: { trigger: '#trust', start: 'top 78%', once: true },
+      });
+      gsap.from('.ks-roadmap-line', {
+        drawSVG: '0%',
+        ease: 'none',
+        scrollTrigger: { trigger: '#roadmap', start: 'top 80%', end: 'bottom 45%', scrub: 0.4 },
+      });
     }, root);
     return () => ctx.revert();
   });

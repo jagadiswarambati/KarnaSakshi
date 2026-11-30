@@ -75,15 +75,16 @@ export function LedgerPreview({ t, lang }: LedgerPreviewProps) {
     <section
       ref={scopeRef}
       id="ledger"
+      data-reveal-kind="ledger"
       aria-labelledby="ledger-preview-heading"
       lang={lang}
-      className="mx-auto max-w-5xl space-y-8 px-4 py-16"
+      className="ks-reveal mx-auto max-w-6xl space-y-8 border-t border-[var(--border)] px-4 py-16"
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
           <h2
             id="ledger-preview-heading"
-            className="font-bold text-[var(--paper)]"
+            className="font-bold text-[var(--text)]"
             style={{ fontSize: 'var(--step-3)' }}
           >
             {t.home.ledgerPreview.heading}
@@ -97,7 +98,11 @@ export function LedgerPreview({ t, lang }: LedgerPreviewProps) {
           type="button"
           aria-pressed={revealed}
           onClick={() => setRevealed((v) => !v)}
-          className="min-h-12 rounded-full border-2 border-[var(--honey)] bg-[var(--surface)] px-5 py-2 font-semibold text-[var(--honey)] hover:bg-[var(--honey)] hover:text-[var(--ink)]"
+          className={`min-h-12 rounded-full border-2 px-5 py-2 text-sm font-semibold transition-colors ${
+            revealed
+              ? 'border-[var(--g-blue)] bg-[var(--g-blue)] text-[var(--on-accent)]'
+              : 'border-[var(--g-blue)] bg-[var(--bg)] text-[var(--g-blue-ink)] hover:bg-[var(--g-blue-soft)]'
+          }`}
         >
           {revealed ? t.home.ledgerPreview.hideBtn : t.home.ledgerPreview.revealBtn}
         </button>
@@ -108,8 +113,8 @@ export function LedgerPreview({ t, lang }: LedgerPreviewProps) {
           data-glow
           className="ks-ledger-slip khata-slip khata-slip-perforated space-y-4 rounded-b-[var(--r-md)] p-6 pt-8"
         >
-          <div className="flex items-center justify-between border-b border-[var(--surface-border-color)] pb-2">
-            <h3 className="text-lg font-bold text-[var(--paper)]">
+          <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
+            <h3 className="text-lg font-bold text-[var(--text)]">
               {t.home.ledgerPreview.slipTitle}
             </h3>
             <span className="text-xs font-semibold text-[var(--muted)]">
@@ -121,17 +126,17 @@ export function LedgerPreview({ t, lang }: LedgerPreviewProps) {
             {t.home.ledgerPreview.entries.map((entry) => (
               <li
                 key={entry.name}
-                className="flex items-baseline justify-between gap-4 border-b border-[var(--surface)] pb-2"
+                className="flex items-baseline justify-between gap-4 border-b border-[var(--border)] pb-2"
               >
                 <div>
-                  <p className="font-bold text-[var(--paper)]">
+                  <p className="font-bold text-[var(--text)]">
                     {revealed ? entry.name : t.home.ledgerPreview.hiddenLabel}
                   </p>
                   <p className="text-sm text-[var(--muted)]">
                     {revealed ? entry.note : t.home.ledgerPreview.hiddenLabel}
                   </p>
                 </div>
-                <span className="font-bold text-[var(--honey)]">
+                <span className="font-bold text-[var(--g-blue-ink)]">
                   {revealed ? (
                     <span
                       className="ks-scramble-amount ks-ledger-ticker"
@@ -152,17 +157,17 @@ export function LedgerPreview({ t, lang }: LedgerPreviewProps) {
         </div>
 
         <div className="ks-panel space-y-3 p-6">
-          <h3 className="text-lg font-bold text-[var(--teal)]">
+          <h3 className="text-lg font-bold text-[var(--g-green-ink)]">
             {t.home.ledgerPreview.receiptHeading}
           </h3>
           {revealed ? (
-            <pre className="whitespace-pre-wrap rounded-[var(--r-sm)] border border-[var(--teal)] bg-[var(--ink)] p-4 font-sans text-sm text-[var(--paper)]">
+            <pre className="whitespace-pre-wrap rounded-[var(--r-sm)] border border-[var(--g-green)] bg-[var(--g-green-soft)] p-4 font-sans text-sm text-[var(--text)]">
               {t.home.ledgerPreview.receiptBody}
             </pre>
           ) : (
             <p
               aria-label={t.home.ledgerPreview.hiddenLabel}
-              className="rounded-[var(--r-sm)] border border-[var(--surface-border-color)] bg-[var(--ink)] p-4 text-sm text-[var(--muted)]"
+              className="rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--bg)] p-4 text-sm text-[var(--muted)]"
             >
               {t.home.ledgerPreview.masked} · {t.home.ledgerPreview.hiddenLabel}
             </p>

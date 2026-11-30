@@ -156,7 +156,7 @@ export function IntroOverlay({ t }: IntroOverlayProps) {
       ref={overlayRef}
       role="presentation"
       onClick={() => skipNow()}
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-black px-4 text-center transition-opacity duration-300 ${
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[var(--bg)] px-4 text-center transition-opacity duration-300 ${
         fading ? 'opacity-0' : 'opacity-100'
       }`}
     >
@@ -166,7 +166,7 @@ export function IntroOverlay({ t }: IntroOverlayProps) {
           e.stopPropagation();
           skipNow();
         }}
-        className="fixed top-4 right-4 min-h-12 rounded-full border border-[var(--muted)] bg-[var(--ink)] px-5 py-2 text-sm font-semibold text-[var(--paper)]"
+        className="fixed top-4 right-4 min-h-12 rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 py-2 text-sm font-semibold text-[var(--text)] hover:border-[var(--muted)]"
       >
         {t.intro.skip}
       </button>
@@ -179,8 +179,8 @@ export function IntroOverlay({ t }: IntroOverlayProps) {
             <path
               className="ks-intro-wave"
               d={WAVE_PATH}
-              stroke="#FF8F1F"
-              strokeWidth="4"
+              stroke="var(--g-blue, #1967D2)"
+              strokeWidth="4.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -190,7 +190,7 @@ export function IntroOverlay({ t }: IntroOverlayProps) {
         <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-5">
           <span
             lang="hi"
-            className="ks-intro-hi font-bold text-[var(--saffron)]"
+            className="ks-intro-hi font-bold text-[var(--g-blue)]"
             style={{
               fontFamily: 'var(--font-hi-display)',
               fontSize: 'var(--step-3)',
@@ -200,7 +200,7 @@ export function IntroOverlay({ t }: IntroOverlayProps) {
             कर्णसाक्षी
           </span>
           <span
-            className="ks-intro-en font-display font-bold text-[var(--paper)]"
+            className="ks-intro-en font-display font-bold text-[var(--text)]"
             style={{
               fontSize: 'var(--step-3)',
               lineHeight: 'var(--lh-latin-display)',

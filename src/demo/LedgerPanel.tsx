@@ -40,7 +40,7 @@ export function LedgerPanel({
   return (
     <section aria-labelledby="ledger-heading" className="khata-slip space-y-4 rounded-[var(--r-md)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="ledger-heading" className="text-lg font-bold text-[var(--paper)]">
+        <h2 id="ledger-heading" className="text-lg font-bold text-[var(--text)]">
           {t.demo.ledgerTitle}
         </h2>
 
@@ -53,14 +53,14 @@ export function LedgerPanel({
                   onReset();
                   setConfirmingReset(false);
                 }}
-                className="min-h-12 rounded-full bg-[var(--honey)] px-4 py-1 text-xs font-bold text-[var(--ink)]"
+                className="min-h-12 rounded-full bg-[var(--g-red)] px-4 py-1 text-xs font-bold text-[var(--on-accent)]"
               >
                 {t.demo.resetConfirm}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmingReset(false)}
-                className="min-h-12 rounded-full border border-[var(--muted)] px-4 py-1 text-xs text-[var(--paper)]"
+                className="min-h-12 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-1 text-xs font-semibold text-[var(--text)]"
               >
                 {t.demo.resetCancel}
               </button>
@@ -69,7 +69,7 @@ export function LedgerPanel({
             <button
               type="button"
               onClick={() => setConfirmingReset(true)}
-              className="min-h-12 rounded-full border border-[var(--muted)] px-4 py-1 text-xs text-[var(--paper)]"
+              className="min-h-12 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-1 text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface)]"
             >
               {t.demo.resetLedger}
             </button>
@@ -85,15 +85,15 @@ export function LedgerPanel({
             return (
               <li
                 key={name}
-                className="rounded-[var(--r-sm)] border border-[var(--surface-border-color)] bg-[var(--ink)] p-3.5"
+                className="rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--bg)] p-3.5"
               >
                 <div className="flex items-center justify-between font-bold">
-                  <span className="text-[var(--paper)]">
+                  <span className="text-[var(--text)]">
                     {showFigures ? name : t.demo.amountHidden}
                   </span>
-                  <span className="text-[var(--honey)]">{renderAmount(sum)}</span>
+                  <span className="text-[var(--g-blue-ink)]">{renderAmount(sum)}</span>
                 </div>
-                <ul className="mt-2 space-y-1 border-t border-[var(--surface)] pt-2 text-sm text-[var(--muted)]">
+                <ul className="mt-2 space-y-1 border-t border-[var(--border)] pt-2 text-sm text-[var(--muted)]">
                   {entries.map((entry) => (
                     <li key={entry.id} className="flex items-center justify-between">
                       <span>{new Date(entry.createdAt).toLocaleTimeString()}</span>

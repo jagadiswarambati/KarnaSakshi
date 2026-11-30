@@ -13,14 +13,15 @@ export function Trust({ t, lang }: TrustProps) {
   return (
     <section
       id="trust"
+      data-reveal-kind="trust"
       aria-labelledby="trust-heading"
       lang={lang}
-      className="mx-auto max-w-5xl space-y-8 px-4 py-16"
+      className="ks-reveal mx-auto max-w-6xl space-y-8 border-t border-[var(--border)] px-4 py-16"
     >
       <div className="space-y-4">
         <h2
           id="trust-heading"
-          className="font-bold text-[var(--paper)]"
+          className="font-bold text-[var(--text)]"
           style={{ fontSize: 'var(--step-3)' }}
         >
           {t.never.heading}
@@ -43,19 +44,19 @@ export function Trust({ t, lang }: TrustProps) {
               y1="10"
               x2="216"
               y2="10"
-              stroke="#FF8F1F"
-              strokeWidth="4"
+              stroke="var(--g-red)"
+              strokeWidth="4.5"
               strokeLinecap="round"
             />
           </svg>
         </p>
       </div>
 
-      <ul className="flex flex-wrap gap-3" aria-label={t.never.heading}>
+      <ul className="flex flex-wrap gap-2.5" aria-label={t.never.heading}>
         {t.never.struck.map((phrase) => (
           <li
             key={phrase}
-            className="rounded-[var(--r-sm)] border border-[var(--surface-border-color)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--muted)]"
+            className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-sm text-[var(--muted)]"
           >
             <s>{phrase}</s>
           </li>
@@ -63,14 +64,14 @@ export function Trust({ t, lang }: TrustProps) {
       </ul>
 
       <div className="space-y-3">
-        <h3 className="text-xl font-bold text-[var(--teal)]">
+        <h3 className="text-xl font-bold text-[var(--g-green-ink)]">
           {t.never.insteadLabel}
         </h3>
-        <ul className="flex flex-wrap gap-3">
+        <ul className="flex flex-wrap gap-2.5">
           {t.never.alternatives.map((phrase) => (
             <li
               key={phrase}
-              className="rounded-[var(--r-sm)] border border-[var(--teal)] bg-[var(--ink)] px-3.5 py-2 text-sm font-medium text-[var(--paper)]"
+              className="rounded-full border border-[var(--g-green)] bg-[var(--g-green-soft)] px-4 py-2 text-sm font-semibold text-[var(--g-green-ink)]"
             >
               {phrase}
             </li>
@@ -80,9 +81,9 @@ export function Trust({ t, lang }: TrustProps) {
 
       <div
         role="note"
-        className="border-l-4 border-[var(--honey)] bg-[var(--surface)] p-5 text-[var(--paper)]"
+        className="border-l-4 border-[var(--g-yellow)] bg-[var(--g-yellow-soft)] p-5 text-[var(--text)]"
       >
-        <p className="max-w-[65ch]">{t.home.trust.disclosure}</p>
+        <p className="max-w-[65ch] font-medium">{t.home.trust.disclosure}</p>
       </div>
     </section>
   );

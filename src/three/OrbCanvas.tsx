@@ -27,9 +27,10 @@ const TARGETS: Record<VoiceOrbState, OrbUniformState> = {
   saved: { amp: 0.06, speed: 0.45, radius: 1.0, halo: 0.15, ring: 1.0 },
 };
 
-const SAFFRON = new THREE.Color('#FF8F1F');
-const TEAL = new THREE.Color('#3DD6C0');
-const HONEY = new THREE.Color('#F3C969');
+const G_BLUE = new THREE.Color('#1967D2');
+const G_GREEN = new THREE.Color('#137333');
+const G_YELLOW = new THREE.Color('#F9AB00');
+const G_RED = new THREE.Color('#C5221F');
 
 function OrbMesh({
   state,
@@ -62,9 +63,9 @@ function OrbMesh({
           uHalo: { value: 0 },
           uRing: { value: 0 },
           uBrightness: { value: 1.0 },
-          uPrimaryColor: { value: SAFFRON.clone() },
-          uSecondaryColor: { value: TEAL.clone() },
-          uHaloColor: { value: HONEY.clone() },
+          uPrimaryColor: { value: G_BLUE.clone() },
+          uSecondaryColor: { value: G_GREEN.clone() },
+          uHaloColor: { value: G_YELLOW.clone() },
         },
       }),
     []
@@ -136,7 +137,7 @@ function OrbMesh({
         dynRing = 0.9;
       }
     } else if (state === 'speaking') {
-      brightness = 1.3;
+      brightness = 1.08;
       if (boundaryPulseRef.current > 0.05) {
         boundaryPulseRef.current *= 0.88;
         dynAmp = 0.1 + boundaryPulseRef.current * 0.2;
@@ -157,7 +158,13 @@ function OrbMesh({
     if (u.uBrightness) u.uBrightness.value = brightness;
     if (u.uPrimaryColor && u.uPrimaryColor.value instanceof THREE.Color) {
       u.uPrimaryColor.value.copy(
-        state === 'saved' ? TEAL : state === 'confirm-waiting' ? HONEY : SAFFRON
+        state === 'saved'
+          ? G_GREEN
+          : state === 'confirm-waiting'
+            ? G_YELLOW
+            : state === 'listening'
+              ? G_RED
+              : G_BLUE
       );
     }
   });

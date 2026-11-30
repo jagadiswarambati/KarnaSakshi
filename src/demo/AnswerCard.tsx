@@ -26,11 +26,11 @@ export function AnswerCard({
   const isRequest = status === 'PAYMENT_REQUEST';
 
   const cardClass = isDiff
-    ? 'stripe-difference border-2 border-[var(--honey)] bg-[var(--surface)]'
+    ? 'stripe-difference border-2 border-[var(--g-yellow)] bg-[var(--surface)]'
     : isMatch
-      ? 'border-2 border-[var(--teal)] bg-[var(--surface)]'
+      ? 'border-2 border-[var(--g-green)] bg-[var(--g-green-soft)]'
       : isRequest
-        ? 'border-2 border-[var(--honey)] bg-[var(--raised)]'
+        ? 'border-2 border-[var(--g-red)] bg-[var(--g-red-soft)]'
         : 'ks-panel';
 
   return (
@@ -46,13 +46,13 @@ export function AnswerCard({
       {result && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {isMatch && (
-            <span className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] bg-[var(--teal)] px-3 py-1 text-sm font-bold text-[var(--ink)]">
+            <span className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] bg-[var(--g-green)] px-3 py-1 text-sm font-bold text-[var(--on-accent)]">
               <Equal size={16} aria-hidden="true" />
               <span>{t.demo.statusMatch}</span>
             </span>
           )}
           {status === 'LESS' && (
-            <span className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] bg-[var(--honey)] px-3 py-1 text-sm font-bold text-[var(--ink)]">
+            <span className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] bg-[var(--g-yellow)] px-3 py-1 text-sm font-bold text-[var(--on-yellow)]">
               <Minus size={16} aria-hidden="true" />
               <span>
                 {showFigures ? `${result.diff} ${t.demo.statusLess}` : t.demo.amountHidden}
@@ -60,7 +60,7 @@ export function AnswerCard({
             </span>
           )}
           {status === 'MORE' && (
-            <span className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] bg-[var(--honey)] px-3 py-1 text-sm font-bold text-[var(--ink)]">
+            <span className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] bg-[var(--g-yellow)] px-3 py-1 text-sm font-bold text-[var(--on-yellow)]">
               <Plus size={16} aria-hidden="true" />
               <span>
                 {showFigures ? `${result.diff} ${t.demo.statusMore}` : t.demo.amountHidden}
@@ -68,13 +68,13 @@ export function AnswerCard({
             </span>
           )}
           {status === 'NO_ALERT' && (
-            <span className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--muted)] px-3 py-1 text-sm font-semibold text-[var(--paper)]">
+            <span className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--bg)] px-3 py-1 text-sm font-semibold text-[var(--text)]">
               <SearchX size={16} aria-hidden="true" />
               <span>{t.demo.statusNone}</span>
             </span>
           )}
           {isRequest && (
-            <span className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] bg-[var(--honey)] px-3 py-1 text-sm font-bold text-[var(--ink)]">
+            <span className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] bg-[var(--g-red)] px-3 py-1 text-sm font-bold text-[var(--on-accent)]">
               <AlertTriangle size={16} aria-hidden="true" />
               <span>{t.demo.statusRequest}</span>
             </span>
@@ -82,7 +82,7 @@ export function AnswerCard({
         </div>
       )}
 
-      <p className="mt-3 text-base text-[var(--paper)]">
+      <p className="mt-3 text-base font-medium text-[var(--text)]">
         {answerText || t.demo.transcriptEmpty}
       </p>
 
@@ -90,11 +90,11 @@ export function AnswerCard({
         <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-[var(--muted)]">
           <div>
             <dt className="sr-only">{t.demo.appLabel}</dt>
-            <dd className="font-semibold text-[var(--paper)]">{result.alert.app}</dd>
+            <dd className="font-semibold text-[var(--text)]">{result.alert.app}</dd>
           </div>
           <div>
             <dt className="sr-only">{t.demo.amountLabel}</dt>
-            <dd className="font-semibold text-[var(--saffron)]">
+            <dd className="font-semibold text-[var(--g-blue-ink)]">
               {showFigures ? (
                 `₹${result.alert.amount}`
               ) : (
@@ -116,7 +116,7 @@ export function AnswerCard({
       )}
 
       {result?.nameDiffers && (
-        <p className="mt-2 text-sm text-[var(--honey)]">{t.demo.nameDiffersNote}</p>
+        <p className="mt-2 text-sm font-medium text-[var(--g-yellow-ink)]">{t.demo.nameDiffersNote}</p>
       )}
     </section>
   );

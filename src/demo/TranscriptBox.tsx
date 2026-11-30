@@ -41,7 +41,7 @@ export function TranscriptBox({
         <p className="text-base text-[var(--muted)] opacity-80">{safeInterim}</p>
       ) : safeLine ? (
         <div className="space-y-2">
-          <p className="text-base text-[var(--paper)]">
+          <p className="text-base font-medium text-[var(--text)]">
             <span className="text-[var(--muted)]">{t.demo.youSaidPrefix} </span>
             {safeLine}
           </p>
@@ -50,7 +50,7 @@ export function TranscriptBox({
               {amounts.map((amt, idx) => (
                 <span
                   key={`${amt}-${idx}`}
-                  className="inline-flex items-center rounded-[var(--r-sm)] border border-[var(--honey)] bg-[var(--ink)] px-2.5 py-1 text-sm font-semibold text-[var(--honey)]"
+                  className="inline-flex items-center rounded-[var(--r-sm)] border border-[var(--g-yellow)] bg-[var(--g-yellow-soft)] px-2.5 py-1 text-sm font-semibold text-[var(--g-yellow-ink)]"
                 >
                   {showFigures ? (
                     `₹${amt}`
@@ -62,7 +62,7 @@ export function TranscriptBox({
                 </span>
               ))}
               {parsed?.name && (
-                <span className="inline-flex items-center rounded-[var(--r-sm)] border border-[var(--paper)] bg-[var(--ink)] px-2.5 py-1 text-sm font-semibold text-[var(--paper)]">
+                <span className="inline-flex items-center rounded-[var(--r-sm)] border border-[var(--g-blue)] bg-[var(--g-blue-soft)] px-2.5 py-1 text-sm font-semibold text-[var(--g-blue-ink)]">
                   {showFigures ? parsed.name : t.demo.amountHidden}
                 </span>
               )}

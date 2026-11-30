@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
 
-export type AppRoute = '/' | '/demo';
+export type AppRoute = '/' | '/demo' | '/privacy' | '/terms';
 
 /**
  * Normalize a pathname to one of the two supported routes.
  */
 export function normalizeRoute(pathname: string): AppRoute {
-  return pathname === '/demo' ? '/demo' : '/';
+  const clean = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+  if (clean === '/demo' || clean === '/privacy' || clean === '/terms') {
+    return clean;
+  }
+  return '/';
 }
 
 /**

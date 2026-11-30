@@ -14,11 +14,137 @@
   "nav": {
     "home": "Story home",
     "demo": "Live demo",
+    "privacy": "Privacy Policy",
+    "terms": "Terms & Conditions",
+    "privacyShort": "Privacy",
+    "termsShort": "Terms",
+    "footerLabel": "Footer navigation",
+    "menuToggle": "Menu",
     "langToggle": "हिन्दी",
     "langChanged": "Language switched to English",
     "primaryLabel": "Primary navigation",
     "skipMain": "Skip to main content",
-    "skipDemo": "Skip to the live demo"
+    "skipDemo": "Skip to the live demo",
+    "skipPrivacy": "Open Privacy Policy",
+    "skipTerms": "Open Terms & Conditions"
+  },
+  "heroPreview": {
+    "label": "Interactive sample queries (simulation preview)",
+    "activeStatus": "Simulated preview selected:",
+    "note": "Select a sample phrase to preview how the voice check responds.",
+    "samples": [
+      {
+        "phrase": "Ramesh 400?",
+        "outcome": "Alert seen · matches ₹400",
+        "tone": "match"
+      },
+      {
+        "phrase": "Meena 500?",
+        "outcome": "Alert seen · ₹50 less (₹450)",
+        "tone": "less"
+      },
+      {
+        "phrase": "Anil request 500",
+        "outcome": "Payment request, not a payment",
+        "tone": "request"
+      }
+    ]
+  },
+  "legal": {
+    "common": {
+      "tocHeading": "On this page",
+      "backHome": "Back to Story home",
+      "openDemo": "Open Live Demo",
+      "crossToTerms": "Read Terms & Conditions",
+      "crossToPrivacy": "Read Privacy Policy",
+      "effectiveNote": "Applies to the KarnaSakshi Round 2 web prototype (/ and /demo)"
+    },
+    "privacy": {
+      "tag": "Privacy Policy · Local-first prototype",
+      "title": "Privacy Policy",
+      "lead": "KarnaSakshi is designed so a blind or low-vision shopkeeper never leaks customer figures aloud or online. All alert matching and udhaar storage run inside your browser.",
+      "factsTitle": "Summary of actual data handling",
+      "facts": [
+        { "label": "Simulated UPI alerts", "value": "No real bank login, SMS reading, or NotificationListenerService exists in this build." },
+        { "label": "On-device browser storage", "value": "Saved udhaar notes and settings stay in localStorage on this browser unless you clear them." },
+        { "label": "Hidden DOM masking", "value": "When figures are hidden, UI elements render ₹••• and withhold numbers from screen-reader live regions." }
+      ],
+      "sections": [
+        {
+          "id": "scope",
+          "heading": "1. What KarnaSakshi accesses (and what it does not)",
+          "body": "All UPI alerts shown in the Live Demo are locally generated sample notifications (such as sample Ramesh, Suresh, or Meena entries). This prototype does not connect to any bank account, UPI PSP app, NotificationListenerService, Android SMS inbox, or remote ledger database."
+        },
+        {
+          "id": "sanitization",
+          "heading": "2. Safety filtering before anything reaches display or voice",
+          "body": "Simulated alerts pass through a sanitization filter (sanitizeAlert) before reaching the matching engine, display cards, or spoken output. Messages containing OTPs, PINs, account balances, or unapproved apps are dropped automatically. Payment collect prompts are labelled 'payment request, not a payment' so you never mistake a request for an incoming transfer."
+        },
+        {
+          "id": "storage",
+          "heading": "3. Browser storage keys and schema checks",
+          "body": "When browser storage is available, KarnaSakshi stores only your prototype state locally under these keys: ks:ledger (saved udhaar entries, validated at startup with corrupt records isolated into ks:ledger:corrupt), ks:private, ks:reveal, ks:lang, ks:calm, ks:mute, and ks:intro-seen. If browser storage is blocked, the app continues in memory with a visible fallback notice."
+        },
+        {
+          "id": "microphone",
+          "heading": "4. Microphone permission and speech processing",
+          "body": "KarnaSakshi never requests microphone access on page load and never plays sounds before a user gesture. Microphone capture starts only when you press or activate Speak, subject to a 12-second limit. Where browser Web Speech API recognition is unavailable or undesired (for example, to avoid browser-vendor cloud speech processing), you can type every claim and command using the text input bar."
+        },
+        {
+          "id": "masking",
+          "heading": "5. Private mode, screen masking, and flip guard",
+          "body": "Amounts and customer names are spoken only when Private mode is enabled. When Private mode and Show figures are both off, real figures are excluded from the DOM (replaced with ₹•••) rather than CSS-blurred. Turning visibility off while the engine is awaiting your explicit approval immediately cancels the pending save."
+        },
+        {
+          "id": "external",
+          "heading": "6. Analytics, network requests, and external links",
+          "body": "KarnaSakshi loads self-hosted fonts and local application scripts only. No analytics SDKs, advertising beacons, or third-party tracking scripts run on any route. Outbound navigation happens solely when you explicitly choose a WhatsApp receipt link (wa.me) from a saved entry or open the repository link."
+        }
+      ]
+    },
+    "terms": {
+      "tag": "Terms & Conditions · Prototype scope",
+      "title": "Terms & Conditions",
+      "lead": "By using the KarnaSakshi Story page or Live Demo, you acknowledge what an alert check means, why explicit save consent is required, and the limits of this prototype.",
+      "factsTitle": "Core rules at a glance",
+      "facts": [
+        { "label": "Informational prototype only", "value": "Shows simulated alert matches; never replaces official bank statements or UPI app history." },
+        { "label": "Explicit 'haan' save gate", "value": "No udhaar entry is saved until you give explicit approval via haan, Enter, or the Haan button." },
+        { "label": "Local storage control", "value": "You control saved entries on your device and can undo within 10 seconds or reset the demo." }
+      ],
+      "sections": [
+        {
+          "id": "prototype",
+          "heading": "1. Hackathon prototype status",
+          "body": "KarnaSakshi ('Ear-Witness') is an interactive frontend prototype created for accessibility evaluation and the Scaler x Wispr Flow 'India Runs on Voice' demonstration. All alert feeds on this website use simulated fixtures and do not inspect live payments."
+        },
+        {
+          "id": "honesty",
+          "heading": "2. Meaning of alert match results (no financial assurance)",
+          "body": "When KarnaSakshi reads back 'alert seen', 'matches the amount', '50 rupees less', or 'no alert found', it reports strictly what appeared in the simulated alert feed at that moment. KarnaSakshi offers no financial assurance, does not settle money, and never asserts that a transaction cleared with a bank."
+        },
+        {
+          "id": "consent",
+          "heading": "3. Two-step save consent and 10-second undo",
+          "body": "Checking a claim never modifies your ledger automatically. Saving an entry requires a visible or audible readout and explicit agreement ('haan', Enter, or the Haan button) within 15 seconds while disclosure is permitted. After saving, you may cancel with 'wapas' or Undo during the 10-second window, or void entries in the ledger."
+        },
+        {
+          "id": "conduct",
+          "heading": "4. Appropriate demo input",
+          "body": "Do not enter real banking PINs, passwords, OTPs, Aadhaar numbers, or private financial credentials into the text input or simulated alert feed. The demo is provided as-is for voice UX and accessibility testing without commercial SLA."
+        },
+        {
+          "id": "links",
+          "heading": "5. Third-party WhatsApp and repository links",
+          "body": "Choosing to open a pre-filled WhatsApp slip (wa.me) or visiting the external source repository takes you off KarnaSakshi to third-party services governed by their own terms and privacy policies."
+        },
+        {
+          "id": "updates",
+          "heading": "6. Future Android bridge changes",
+          "body": "A future native Android notification-listener version would introduce separate explicit system permissions and updated terms before deployment with blind and low-vision shopkeepers."
+        }
+      ]
+    }
   },
   "settings": {
     "privateMode": "Private mode: figures hidden",
@@ -168,6 +294,11 @@
       "heading": "Ready to try the five seconds?",
       "ctaVoice": "Try it with your voice",
       "repoLink": "Source repository",
+      "privacyLink": "Privacy Policy",
+      "termsLink": "Terms & Conditions",
+      "homeLink": "Story home",
+      "demoLink": "Live demo",
+      "disclaimer": "Built for blind and low-vision shopkeepers. Alerts in this demo are simulated.",
       "note": "Simulated UPI alerts · Prototype"
     }
   },

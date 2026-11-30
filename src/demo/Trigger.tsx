@@ -128,10 +128,10 @@ export function Trigger({
             onStartListening();
           }
         }}
-        className={`flex items-center justify-center rounded-full border-4 font-bold shadow-lg select-none ${
+        className={`flex items-center justify-center rounded-full border-4 font-bold shadow-lg transition-colors select-none ${
           listening
-            ? 'border-[var(--teal)] bg-[var(--saffron)] text-[var(--ink)]'
-            : 'border-[var(--paper)] bg-[var(--saffron)] text-[var(--ink)] hover:opacity-95'
+            ? 'border-[var(--g-red-ink)] bg-[var(--g-red)] text-[var(--on-accent)]'
+            : 'border-[var(--g-blue-soft)] bg-[var(--g-blue)] text-[var(--on-accent)] hover:bg-[var(--g-blue-ink)]'
         }`}
         style={{
           width: 'clamp(96px, 28vw, 160px)',
