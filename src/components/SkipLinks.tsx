@@ -29,6 +29,18 @@ export function SkipLinks({ t, lang, onNavigate }: SkipLinksProps) {
         {t.nav.skipDemo}
       </a>
       <a
+        href="/history"
+        onClick={(e) => {
+          e.preventDefault();
+          onNavigate('/history');
+          const el = document.getElementById('main-content');
+          el?.focus();
+        }}
+        className="skip-link"
+      >
+        {t.nav.skipHistory}
+      </a>
+      <a
         href="/privacy"
         onClick={(e) => {
           e.preventDefault();

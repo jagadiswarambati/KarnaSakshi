@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 
-export type AppRoute = '/' | '/demo' | '/privacy' | '/terms';
+export type AppRoute = '/' | '/demo' | '/history' | '/privacy' | '/terms';
 
 /**
- * Normalize a pathname to one of the two supported routes.
+ * Normalize a pathname to one of the supported application routes.
  */
 export function normalizeRoute(pathname: string): AppRoute {
   const clean = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
-  if (clean === '/demo' || clean === '/privacy' || clean === '/terms') {
+  if (clean === '/demo' || clean === '/history' || clean === '/privacy' || clean === '/terms') {
     return clean;
   }
   return '/';

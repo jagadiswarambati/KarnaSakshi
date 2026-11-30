@@ -17,6 +17,7 @@ import { ShortcutsModal } from './ShortcutsModal.tsx';
 import { TranscriptBox } from './TranscriptBox.tsx';
 import { Trigger } from './Trigger.tsx';
 import { UndoRing } from './UndoRing.tsx';
+import { VoiceConfirmCard } from './VoiceConfirmCard.tsx';
 import { useDemoController } from './useDemoController.ts';
 import { VoiceOrb } from '../three/VoiceOrb.tsx';
 
@@ -31,7 +32,7 @@ interface DemoPageProps {
 /**
  * Voice-first Live Demo (/demo) wired through src/engine/runner.ts and src/logic/interpret.js.
  */
-export function DemoPage({ t, lang }: Omit<DemoPageProps, 'onNavigate'> & { onNavigate?: (to: AppRoute) => void }) {
+export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
   const ctrl = useDemoController(t);
   const announce = useAnnounce();
   const [typedInput, setTypedInput] = useState('');
@@ -148,6 +149,18 @@ export function DemoPage({ t, lang }: Omit<DemoPageProps, 'onNavigate'> & { onNa
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="min-w-0 space-y-5 lg:col-span-6">
+          <VoiceConfirmCard
+            state={ctrl.voiceConfirm}
+            privateMode={privateMode}
+            showFigures={showFigures}
+            lang={lang}
+            onAccept={ctrl.acceptVoiceTranscript}
+            onReject={ctrl.rejectVoiceTranscript}
+            onCancel={ctrl.cancelVoiceConfirm}
+            onRetrySpeak={() => void ctrl.startListening()}
+            t={t}
+          />
+
           <AnswerCard
             result={ctrl.snapshot.claimResult}
             answerText={ctrl.snapshot.answerText}
@@ -325,6 +338,7 @@ export function DemoPage({ t, lang }: Omit<DemoPageProps, 'onNavigate'> & { onNa
                 ledger={engineState.ledger}
                 showFigures={showFigures}
                 onReset={ctrl.resetLedger}
+                onOpenHistory={() => onNavigate('/history')}
                 t={t}
               />
             )}

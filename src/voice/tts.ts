@@ -2,7 +2,16 @@ import type { TtsPort, TtsSpeakOptions, TtsSpeakResult } from '../ports.d.ts';
 
 const VOICES_WAIT_MS = 1500;
 
-function pickEnglishVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+function pickVoiceForLang(
+  voices: SpeechSynthesisVoice[],
+  preferredLang: 'en-IN' | 'hi-IN' = 'en-IN'
+): SpeechSynthesisVoice | null {
+  if (preferredLang === 'hi-IN') {
+    const hiExact = voices.find((v) => v.lang.toLowerCase() === 'hi-in');
+    if (hiExact) return hiExact;
+    const anyHi = voices.find((v) => v.lang.toLowerCase().startsWith('hi'));
+    if (anyHi) return anyHi;
+  }
   const enIn = voices.find((v) => v.lang.toLowerCase() === 'en-in');
   if (enIn) return enIn;
   const anyEn = voices.find((v) => v.lang.toLowerCase().startsWith('en-'));
@@ -97,7 +106,7 @@ export function createTtsAdapter(): TtsPort {
         return;
       }
       const utterance = new SpeechSynthesisUtterance(sentence);
-      utterance.lang = 'en-IN';
+      utterance.lang = options?.lang ?? 'en-IN';
       utterance.voice = voice;
 
       let settled = false;
@@ -172,7 +181,7 @@ export function createTtsAdapter(): TtsPort {
         return { status: 'cancelled' };
       }
 
-      const chosen = pickEnglishVoice(voices);
+      const chosen = pickVoiceForLang(voices, options?.lang ?? 'en-IN');
       if (!chosen) {
         return { status: 'no_voice' };
       }

@@ -8,10 +8,17 @@ import { createRunner, type RunnerSnapshot } from '../engine/runner.ts';
 import { useSettings } from '../engine/settings.tsx';
 import type { Catalogue } from '../i18n/index.ts';
 import type { MetaCommand } from '../logic/metaCommands.js';
+import {
+  buildVoiceConfirmPrompts,
+  isMeaningfulSpeech,
+  parseVoiceReply,
+  shouldBypassVoiceConfirm,
+} from '../logic/voiceConfirm.js';
 import type { MicReading, SttAlternative } from '../ports.d.ts';
 import { createMicAdapter } from '../voice/mic.ts';
 import { createSttAdapter } from '../voice/stt.ts';
 import { createTtsAdapter } from '../voice/tts.ts';
+import type { VoiceConfirmView } from './VoiceConfirmCard.tsx';
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -50,15 +57,20 @@ export function useDemoController(t: Catalogue) {
   const [ttsSpeaking, setTtsSpeaking] = useState(false);
   const [ttsBoundaryTick, setTtsBoundaryTick] = useState(0);
   const [thinking, setThinking] = useState(false);
+  const [voiceConfirm, setVoiceConfirm] = useState<VoiceConfirmView>({ status: 'idle' });
 
   const thinkingTimerRef = useRef<number | null>(null);
   const listenSeqRef = useRef(0);
+  const speakSeqRef = useRef(0);
+  const stoppedByUserRef = useRef(false);
   const unmountedRef = useRef(false);
 
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const tRef = useRef(t);
   tRef.current = t;
+  const voiceConfirmRef = useRef(voiceConfirm);
+  voiceConfirmRef.current = voiceConfirm;
 
   const announceToggle = useCallback(
     (label: string, nextOn: boolean) => {
@@ -158,6 +170,7 @@ export function useDemoController(t: Catalogue) {
     return () => {
       unmountedRef.current = true;
       listenSeqRef.current += 1;
+      speakSeqRef.current += 1;
       window.clearInterval(id);
       if (thinkingTimerRef.current !== null) {
         window.clearTimeout(thinkingTimerRef.current);
@@ -165,13 +178,80 @@ export function useDemoController(t: Catalogue) {
       }
       sttRef.current.stop();
       micRef.current.stop();
+      ttsRef.current.cancel();
       ambientRef.current.stop();
       earconRef.current.dispose();
       runnerRef.current?.dispose();
     };
   }, []);
 
+  const speakPrompt = useCallback((promptText: string, customerName: string | null = null) => {
+    const mySpeakSeq = ++speakSeqRef.current;
+    setTtsSpeaking(true);
+    announce(promptText, { assertive: true, name: customerName });
+    void ttsRef.current
+      .speak(promptText, {
+        lang: settingsRef.current.recognitionLang,
+        onBoundary: () => {
+          if (mySpeakSeq === speakSeqRef.current && !unmountedRef.current) {
+            setTtsBoundaryTick((prev) => prev + 1);
+          }
+        },
+      })
+      .finally(() => {
+        if (mySpeakSeq === speakSeqRef.current && !unmountedRef.current) {
+          setTtsSpeaking(false);
+        }
+      });
+  }, [announce]);
+
+  const executeEngineUtterance = useCallback(
+    (text: string) => {
+      const parsedName = parseUtterance(text).name;
+      setThinking(true);
+      announce(`${tRef.current.demo.youSaidPrefix} ${text}`, { name: parsedName });
+      runnerRef.current?.dispatchUtterance(text);
+      if (thinkingTimerRef.current !== null) {
+        window.clearTimeout(thinkingTimerRef.current);
+      }
+      thinkingTimerRef.current = window.setTimeout(() => {
+        thinkingTimerRef.current = null;
+        if (!unmountedRef.current) setThinking(false);
+      }, 220);
+    },
+    [announce]
+  );
+
+  const acceptVoiceTranscript = useCallback(() => {
+    const current = voiceConfirmRef.current;
+    if (current.status !== 'awaiting_confirm') return;
+    ttsRef.current.cancel();
+    speakSeqRef.current += 1;
+    setTtsSpeaking(false);
+    setVoiceConfirm({ status: 'idle' });
+    announce(tRef.current.voiceConfirm.proceedingStatus);
+    executeEngineUtterance(current.transcript);
+  }, [announce, executeEngineUtterance]);
+
+  const rejectVoiceTranscript = useCallback(() => {
+    if (voiceConfirmRef.current.status !== 'awaiting_confirm') return;
+    setVoiceConfirm({ status: 'awaiting_retry' });
+    setFinalText('');
+    setConfidence(null);
+    speakPrompt(tRef.current.voiceConfirm.discardedSpeech);
+  }, [speakPrompt]);
+
+  const cancelVoiceConfirm = useCallback(() => {
+    ttsRef.current.cancel();
+    speakSeqRef.current += 1;
+    setTtsSpeaking(false);
+    setVoiceConfirm({ status: 'idle' });
+    setFinalText('');
+    setConfidence(null);
+  }, []);
+
   const stopListening = useCallback(() => {
+    stoppedByUserRef.current = true;
     listenSeqRef.current += 1;
     sttRef.current.stop();
     micRef.current.stop();
@@ -181,10 +261,16 @@ export function useDemoController(t: Catalogue) {
 
   const startListening = useCallback(async () => {
     const seq = ++listenSeqRef.current;
+    stoppedByUserRef.current = false;
     earconRef.current.markGesture();
     if (ttsRef.current.isSpeaking()) ttsRef.current.cancel();
+    speakSeqRef.current += 1;
+    setTtsSpeaking(false);
     setSttError('');
     setInterimText('');
+    if (voiceConfirmRef.current.status === 'awaiting_retry') {
+      setVoiceConfirm({ status: 'idle' });
+    }
     hapticsRef.current.trigger('trigger', settingsRef.current.calm);
     const chime = earconRef.current.play('listening');
     setEarconCaption(tRef.current.demo.earcons.listening);
@@ -195,6 +281,9 @@ export function useDemoController(t: Catalogue) {
     announce(tRef.current.demo.announcedListening);
     earconRef.current.setListening(true);
     setListening(true);
+
+    let receivedFinal = false;
+    let receivedError = false;
 
     const pickAlt = (alts: SttAlternative[]) => {
       for (const a of alts) {
@@ -207,24 +296,54 @@ export function useDemoController(t: Catalogue) {
       lang: settingsRef.current.recognitionLang,
       onInterim: (txt) => setInterimText(txt),
       onFinal: (alts) => {
+        receivedFinal = true;
         const chosen = pickAlt(alts);
-        if (!chosen) return;
+        if (!chosen || !isMeaningfulSpeech(chosen.transcript)) {
+          setInterimText('');
+          speakPrompt(tRef.current.voiceConfirm.unclearSpeech);
+          return;
+        }
         setInterimText('');
+
+        if (voiceConfirmRef.current.status === 'awaiting_confirm') {
+          const decision = parseVoiceReply(chosen.transcript);
+          if (decision === 'accept') {
+            acceptVoiceTranscript();
+          } else if (decision === 'reject') {
+            rejectVoiceTranscript();
+          } else {
+            speakPrompt(tRef.current.voiceConfirm.unclearReplySpeech);
+          }
+          return;
+        }
+
+        const engineSnap = runnerRef.current?.getSnapshot().engineState;
+        if (engineSnap && shouldBypassVoiceConfirm(chosen.transcript, engineSnap)) {
+          setFinalText(chosen.transcript);
+          setConfidence(chosen.confidence);
+          executeEngineUtterance(chosen.transcript);
+          return;
+        }
+
+        const parsedName = parseUtterance(chosen.transcript).name;
+        const s = settingsRef.current;
+        const prompts = buildVoiceConfirmPrompts(chosen.transcript, {
+          privateMode: s.privateMode,
+          showFigures: s.showFigures,
+          parsedName,
+          lang: s.lang,
+        });
         setFinalText(chosen.transcript);
         setConfidence(chosen.confidence);
-        setThinking(true);
-        const parsedName = parseUtterance(chosen.transcript).name;
-        announce(`${tRef.current.demo.youSaidPrefix} ${chosen.transcript}`, { name: parsedName });
-        runnerRef.current?.dispatchUtterance(chosen.transcript);
-        if (thinkingTimerRef.current !== null) {
-          window.clearTimeout(thinkingTimerRef.current);
-        }
-        thinkingTimerRef.current = window.setTimeout(() => {
-          thinkingTimerRef.current = null;
-          setThinking(false);
-        }, 220);
+        setVoiceConfirm({
+          status: 'awaiting_confirm',
+          transcript: chosen.transcript,
+          parsedName,
+        });
+        speakPrompt(prompts.speechPrompt, parsedName);
       },
       onError: (key) => {
+        receivedError = true;
         const table = tRef.current.errors as Record<string, string>;
         setSttError(table[key] ?? table.failed ?? '');
         if (key === 'no_mic') micRef.current.notifyAudioCaptureError();
@@ -233,6 +352,16 @@ export function useDemoController(t: Catalogue) {
         earconRef.current.setListening(false);
         micRef.current.stop();
         setListening(false);
+        if (
+          !receivedFinal &&
+          !receivedError &&
+          !stoppedByUserRef.current &&
+          !unmountedRef.current &&
+          seq === listenSeqRef.current
+        ) {
+          setInterimText('');
+          speakPrompt(tRef.current.voiceConfirm.unclearSpeech);
+        }
       },
     });
 
@@ -245,7 +374,13 @@ export function useDemoController(t: Catalogue) {
       earconRef.current.setListening(false);
       setListening(false);
     }
-  }, [announce]);
+  }, [
+    acceptVoiceTranscript,
+    announce,
+    executeEngineUtterance,
+    rejectVoiceTranscript,
+    speakPrompt,
+  ]);
 
   const submitText = useCallback(
     (rawText: string) => {
@@ -253,13 +388,29 @@ export function useDemoController(t: Catalogue) {
       if (!trimmed) return;
       earconRef.current.markGesture();
       setSttError('');
+
+      if (voiceConfirmRef.current.status === 'awaiting_confirm') {
+        const reply = parseVoiceReply(trimmed);
+        if (reply === 'accept') {
+          acceptVoiceTranscript();
+          return;
+        }
+        if (reply === 'reject') {
+          rejectVoiceTranscript();
+          return;
+        }
+        setVoiceConfirm({ status: 'idle' });
+      } else if (voiceConfirmRef.current.status === 'awaiting_retry') {
+        setVoiceConfirm({ status: 'idle' });
+      }
+
       setFinalText(trimmed);
       setConfidence(null);
       const parsedName = parseUtterance(trimmed).name;
       announce(`${tRef.current.demo.youSaidPrefix} ${trimmed}`, { name: parsedName });
       runnerRef.current?.dispatchUtterance(trimmed);
     },
-    [announce]
+    [acceptVoiceTranscript, announce, rejectVoiceTranscript]
   );
 
   // Global keyboard shortcuts (Section 7)
@@ -271,7 +422,11 @@ export function useDemoController(t: Catalogue) {
         return;
       }
       if (e.key === 'Escape') {
-        if (listening) stopListening();
+        if (listening) {
+          stopListening();
+        } else if (voiceConfirmRef.current.status === 'awaiting_confirm') {
+          cancelVoiceConfirm();
+        }
         setShortcutsOpen(false);
         setPaletteOpen(false);
         return;
@@ -280,7 +435,13 @@ export function useDemoController(t: Catalogue) {
 
       const k = e.key.toLowerCase();
       const cat = tRef.current;
-      if (e.key === 'Enter' && snapshot.engineState.phase === 'AWAIT_CONFIRM') {
+      if (e.key === 'Enter' && voiceConfirmRef.current.status === 'awaiting_confirm') {
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag !== 'BUTTON' && activeTag !== 'A') {
+          e.preventDefault();
+          acceptVoiceTranscript();
+        }
+      } else if (e.key === 'Enter' && snapshot.engineState.phase === 'AWAIT_CONFIRM') {
         const activeTag = document.activeElement?.tagName;
         if (activeTag !== 'BUTTON' && activeTag !== 'A') {
           e.preventDefault();
@@ -319,8 +480,10 @@ export function useDemoController(t: Catalogue) {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
+    acceptVoiceTranscript,
     announce,
     announceToggle,
+    cancelVoiceConfirm,
     listening,
     settings,
     snapshot.engineState.phase,
@@ -365,6 +528,10 @@ export function useDemoController(t: Catalogue) {
     setShortcutsOpen,
     paletteOpen,
     setPaletteOpen,
+    voiceConfirm,
+    acceptVoiceTranscript,
+    rejectVoiceTranscript,
+    cancelVoiceConfirm,
     startListening,
     stopListening,
     submitText,

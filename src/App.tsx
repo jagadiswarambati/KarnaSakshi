@@ -11,6 +11,7 @@ import { SettingsProvider, useSettings } from './engine/settings.tsx';
 import { getCatalogue } from './i18n/index.ts';
 import { IntroOverlay } from './motion/IntroOverlay.tsx';
 import { HomePage } from './pages/HomePage.tsx';
+import HistoryPage from './pages/HistoryPage.tsx';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage.tsx';
 import TermsPage from './pages/TermsPage.tsx';
 import { useRoute, type AppRoute } from './router.ts';
@@ -61,6 +62,13 @@ function AppShell() {
       return (
         <ErrorBoundary fallback={<RouteErrorFallback t={t} lang={lang} onNavigate={navigate} />}>
           <DemoPage t={t} lang={lang} onNavigate={navigate} />
+        </ErrorBoundary>
+      );
+    }
+    if (route === '/history') {
+      return (
+        <ErrorBoundary fallback={<RouteErrorFallback t={t} lang={lang} onNavigate={navigate} />}>
+          <HistoryPage t={t} lang={lang} onNavigate={navigate} />
         </ErrorBoundary>
       );
     }

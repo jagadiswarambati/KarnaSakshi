@@ -6,6 +6,7 @@ interface LedgerPanelProps {
   ledger: ReadonlyArray<LedgerEntry>;
   showFigures: boolean;
   onReset: () => void;
+  onOpenHistory?: () => void;
   t: Catalogue;
 }
 
@@ -17,6 +18,7 @@ export function LedgerPanel({
   ledger,
   showFigures,
   onReset,
+  onOpenHistory,
   t,
 }: LedgerPanelProps) {
   const [confirmingReset, setConfirmingReset] = useState(false);
@@ -44,36 +46,47 @@ export function LedgerPanel({
           {t.demo.ledgerTitle}
         </h2>
 
-        {activeEntries.length > 0 &&
-          (confirmingReset ? (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  onReset();
-                  setConfirmingReset(false);
-                }}
-                className="min-h-12 rounded-full bg-[var(--g-red)] px-4 py-1 text-xs font-bold text-[var(--on-accent)]"
-              >
-                {t.demo.resetConfirm}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmingReset(false)}
-                className="min-h-12 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-1 text-xs font-semibold text-[var(--text)]"
-              >
-                {t.demo.resetCancel}
-              </button>
-            </div>
-          ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          {onOpenHistory && (
             <button
               type="button"
-              onClick={() => setConfirmingReset(true)}
-              className="min-h-12 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-1 text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface)]"
+              onClick={onOpenHistory}
+              className="min-h-12 rounded-full border border-[var(--g-blue)] bg-[var(--g-blue-soft)] px-4 py-1 text-xs font-semibold text-[var(--g-blue-ink)] hover:bg-[var(--g-blue)] hover:text-[var(--on-accent)]"
             >
-              {t.demo.resetLedger}
+              {t.nav.history}
             </button>
-          ))}
+          )}
+          {activeEntries.length > 0 &&
+            (confirmingReset ? (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onReset();
+                    setConfirmingReset(false);
+                  }}
+                  className="min-h-12 rounded-full bg-[var(--g-red)] px-4 py-1 text-xs font-bold text-[var(--on-accent)]"
+                >
+                  {t.demo.resetConfirm}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmingReset(false)}
+                  className="min-h-12 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-1 text-xs font-semibold text-[var(--text)]"
+                >
+                  {t.demo.resetCancel}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmingReset(true)}
+                className="min-h-12 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-1 text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface)]"
+              >
+                {t.demo.resetLedger}
+              </button>
+            ))}
+        </div>
       </div>
 
       {customers.length === 0 ? (

@@ -74,7 +74,7 @@ test('server security, routing, traversal protection, and headers', async (t) =>
     assertNoTokenLeak(res);
   });
 
-  for (const route of ['/', '/demo', '/privacy', '/terms']) {
+  for (const route of ['/', '/demo', '/history', '/privacy', '/terms']) {
     await t.test(`GET ${route} returns 200 text/html with KarnaSakshi and CSP`, async () => {
       const res = await requestRaw(port, 'GET', route);
       assert.equal(res.status, 200);

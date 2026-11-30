@@ -30,6 +30,7 @@ export interface SttPort {
 
 export interface TtsSpeakOptions {
   onBoundary?: (charIndex: number) => void;
+  lang?: RecognitionLang;
 }
 
 export interface TtsSpeakResult {

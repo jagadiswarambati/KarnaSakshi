@@ -83,7 +83,7 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
 
         <nav
           aria-label={t.nav.primaryLabel}
-          className="hidden flex-wrap items-center gap-1.5 lg:flex"
+          className="hidden flex-wrap items-center gap-1 lg:flex"
         >
           <a
             href="/"
@@ -92,6 +92,14 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
             className={navLinkClass(route === '/')}
           >
             {t.nav.home}
+          </a>
+          <a
+            href="/history"
+            onClick={(e) => navigateAnchor(e, '/history')}
+            aria-current={route === '/history' ? 'page' : undefined}
+            className={navLinkClass(route === '/history')}
+          >
+            {t.nav.historyShort}
           </a>
           <a
             href="/privacy"
@@ -131,6 +139,7 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
               announce(`${t.settings.calmMode}: ${!calm ? t.settings.on : t.settings.off}`);
             }}
             label={t.settings.calmMode}
+            className="px-3"
           />
 
           <Toggle
@@ -140,6 +149,7 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
               announce(`${t.settings.sound}: ${mute ? t.settings.on : t.settings.off}`);
             }}
             label={`${t.settings.sound}: ${mute ? t.settings.off : t.settings.on}`}
+            className="px-3"
           />
 
           <Toggle
@@ -149,6 +159,7 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
               announce(`${t.settings.highContrast}: ${!highContrast ? t.settings.on : t.settings.off}`);
             }}
             label={t.settings.highContrast}
+            className="px-3"
           />
 
           <button
@@ -159,7 +170,7 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
               announce(getCatalogue(nextLang).nav.langChanged);
             }}
             lang={lang === 'en' ? 'hi' : 'en'}
-            className="min-h-12 min-w-12 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--muted)] hover:bg-[var(--surface)]"
+            className="min-h-12 min-w-12 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--muted)] hover:bg-[var(--surface)]"
           >
             {t.nav.langToggle}
           </button>
@@ -215,6 +226,14 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
                 className={navLinkClass(route === '/demo')}
               >
                 {t.nav.demo}
+              </a>
+              <a
+                href="/history"
+                onClick={(e) => navigateAnchor(e, '/history')}
+                aria-current={route === '/history' ? 'page' : undefined}
+                className={navLinkClass(route === '/history')}
+              >
+                {t.nav.history}
               </a>
               <a
                 href="/privacy"

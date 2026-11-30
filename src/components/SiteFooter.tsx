@@ -60,6 +60,14 @@ export function SiteFooter({ route, onNavigate, t, lang }: SiteFooterProps) {
             {t.home.footer.demoLink}
           </a>
           <a
+            href="/history"
+            onClick={(e) => handleNav(e, '/history')}
+            aria-current={route === '/history' ? 'page' : undefined}
+            className={linkClass(route === '/history')}
+          >
+            {t.home.footer.historyLink}
+          </a>
+          <a
             href="/privacy"
             onClick={(e) => handleNav(e, '/privacy')}
             aria-current={route === '/privacy' ? 'page' : undefined}

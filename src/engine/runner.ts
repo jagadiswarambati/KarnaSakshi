@@ -212,6 +212,7 @@ export function createRunner(
       let ticks = 0;
       void deps.tts
         .speak(interpreted.speech, {
+          lang: flags.lang === 'hi' ? 'hi-IN' : 'en-IN',
           onBoundary: () => {
             ticks += 1;
             if (mySpeakToken === speakToken) {
@@ -308,6 +309,7 @@ export function createRunner(
       let ticks = 0;
       void deps.tts
         .speak(snapshot.lastSpeech, {
+          lang: flags.lang === 'hi' ? 'hi-IN' : 'en-IN',
           onBoundary: () => {
             ticks += 1;
             if (mySpeakToken === speakToken) {
