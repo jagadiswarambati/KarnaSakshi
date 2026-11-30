@@ -35,6 +35,7 @@ export function Roadmap({ t, lang }: RoadmapProps) {
           aria-label={t.home.roadmap.lineLabel}
         >
           <line
+            className="ks-roadmap-line"
             x1="12"
             y1="8"
             x2="12"

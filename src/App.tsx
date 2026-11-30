@@ -1,44 +1,72 @@
+import { LazyMotion, domAnimation } from 'motion/react';
+import * as m from 'motion/react-m';
+import { lazy, Suspense } from 'react';
 import { Badge } from './components/Badge.tsx';
+import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { LiveRegionProvider } from './components/LiveRegion.tsx';
 import { SkipLinks } from './components/SkipLinks.tsx';
 import { TopBar } from './components/TopBar.tsx';
-import { DemoPage } from './demo/DemoPage.tsx';
 import { SettingsProvider, useSettings } from './engine/settings.tsx';
 import { getCatalogue } from './i18n/index.ts';
+import { IntroOverlay } from './motion/IntroOverlay.tsx';
 import { HomePage } from './pages/HomePage.tsx';
-import { useRoute } from './router.ts';
+import { useRoute, type AppRoute } from './router.ts';
 import { BackgroundHost } from './three/BackgroundHost.tsx';
 
+const LazyDemoPage = lazy(() => import('./demo/DemoPage.tsx'));
+
 function AppShell() {
-  const [route, navigate] = useRoute();
-  const { lang } = useSettings();
+  const [route, rawNavigate] = useRoute();
+  const { lang, calm } = useSettings();
   const t = getCatalogue(lang);
+
+  const navigate = (to: AppRoute) => rawNavigate(to, { calm });
+  const supportsViewTransition =
+    typeof document !== 'undefined' &&
+    typeof (document as Document & { startViewTransition?: unknown }).startViewTransition ===
+      'function';
+  const useMotionFade = !calm && !supportsViewTransition;
 
   return (
     <div className="relative min-h-screen bg-transparent text-[var(--paper)]">
       <BackgroundHost />
+      {route === '/' && <IntroOverlay t={t} />}
       <SkipLinks t={t} lang={lang} onNavigate={navigate} />
       <Badge text={t.badge.simulated} lang={lang} />
       <TopBar route={route} onNavigate={navigate} t={t} />
-      {route === '/demo' ? (
-        <DemoPage t={t} lang={lang} onNavigate={navigate} />
-      ) : (
-        <HomePage t={t} lang={lang} onNavigate={navigate} />
-      )}
+      <m.div
+        key={route}
+        initial={useMotionFade ? { opacity: 0 } : false}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.2, ease: 'easeOut' }}
+      >
+        {route === '/demo' ? (
+          <ErrorBoundary fallback={null}>
+            <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-8 text-sm text-[var(--muted)]">{t.nav.demo}</div>}>
+              <LazyDemoPage t={t} lang={lang} onNavigate={navigate} />
+            </Suspense>
+          </ErrorBoundary>
+        ) : (
+          <HomePage t={t} lang={lang} onNavigate={navigate} />
+        )}
+      </m.div>
     </div>
   );
 }
 
 /**
- * Root application component providing settings, live announcements, and History API routing.
+ * Root application component providing LazyMotion, settings, live announcements,
+ * background shader host, and History API routing.
  */
 export function App() {
   return (
-    <SettingsProvider>
-      <LiveRegionProvider>
-        <AppShell />
-      </LiveRegionProvider>
-    </SettingsProvider>
+    <LazyMotion features={domAnimation}>
+      <SettingsProvider>
+        <LiveRegionProvider>
+          <AppShell />
+        </LiveRegionProvider>
+      </SettingsProvider>
+    </LazyMotion>
   );
 }
 

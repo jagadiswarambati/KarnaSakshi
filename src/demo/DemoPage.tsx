@@ -1,8 +1,9 @@
 import { Command as CommandIcon, Eye, EyeOff, Headphones, HelpCircle, Volume2 } from 'lucide-react';
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { Toggle } from '../components/Toggle.tsx';
 import type { Catalogue, Lang } from '../i18n/index.ts';
+import { attachFinePointerMicro } from '../motion/micro.ts';
 import type { AppRoute } from '../router.ts';
 import { AlertFeed } from './AlertFeed.tsx';
 import { AnswerCard } from './AnswerCard.tsx';
@@ -34,6 +35,9 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
   const [typedInput, setTypedInput] = useState('');
   const triggerBtnRef = useRef<HTMLButtonElement>(null);
   const shortcutsBtnRef = useRef<HTMLButtonElement>(null);
+  const demoRootRef = useRef<HTMLElement>(null);
+
+  useEffect(() => attachFinePointerMicro(demoRootRef.current, ctrl.settings.calm), [ctrl.settings.calm]);
 
   const { engineState } = ctrl.snapshot;
   const { privateMode, showFigures } = ctrl.settings;
@@ -49,7 +53,7 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
   ];
 
   return (
-    <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl space-y-6 px-4 py-6 pb-24" lang={lang}>
+    <main ref={demoRootRef} id="main-content" tabIndex={-1} className="mx-auto max-w-6xl space-y-6 px-4 py-6 pb-24" lang={lang}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-bold text-[var(--paper)]" style={{ fontSize: 'var(--step-2)' }}>
           {t.demo.heading}
@@ -333,3 +337,5 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
     </main>
   );
 }
+
+export default DemoPage;

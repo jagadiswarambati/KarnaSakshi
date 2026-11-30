@@ -40,9 +40,9 @@ export function Privacy({ t, lang }: PrivacyProps) {
             <rect x="28" y="45" width="44" height="60" rx="8" fill="#1E2650" stroke="#F3C969" strokeWidth="2" />
             <circle cx="50" cy="75" r="10" fill="#F3C969" />
             {/* Outward broadcast rings */}
-            <circle cx="50" cy="75" r="38" stroke="#F3C969" strokeWidth="2" strokeOpacity="0.7" fill="none" />
-            <circle cx="50" cy="75" r="68" stroke="#F3C969" strokeWidth="1.5" strokeOpacity="0.45" fill="none" />
-            <circle cx="50" cy="75" r="98" stroke="#F3C969" strokeWidth="1.5" strokeOpacity="0.25" fill="none" />
+            <circle className="ks-priv-wave" cx="50" cy="75" r="38" stroke="#F3C969" strokeWidth="2" strokeOpacity="0.7" fill="none" />
+            <circle className="ks-priv-wave" cx="50" cy="75" r="68" stroke="#F3C969" strokeWidth="1.5" strokeOpacity="0.45" fill="none" />
+            <circle className="ks-priv-wave" cx="50" cy="75" r="98" stroke="#F3C969" strokeWidth="1.5" strokeOpacity="0.25" fill="none" />
             {/* Bystander silhouettes */}
             <circle cx="205" cy="60" r="10" fill="#B7BCD6" />
             <path d="M190 98c0-11 30-11 30 0" fill="#B7BCD6" />

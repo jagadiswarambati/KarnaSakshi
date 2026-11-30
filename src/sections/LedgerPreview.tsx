@@ -1,5 +1,12 @@
-import { useState } from 'react';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
+import { useRef, useState } from 'react';
+import { useSettings } from '../engine/settings.tsx';
 import type { Catalogue, Lang } from '../i18n/index.ts';
+import { DURATIONS_S, EASINGS, ensureMotionTokens } from '../motion/tokens.ts';
+
+gsap.registerPlugin(ScrambleTextPlugin);
 
 interface LedgerPreviewProps {
   t: Catalogue;
@@ -8,13 +15,52 @@ interface LedgerPreviewProps {
 
 /**
  * Section 6: Ledger preview (#ledger) with perforated ruled-paper khata slips,
- * bilingual receipt, and DOM-omitted figure masking until revealed.
+ * bilingual receipt, Flip/ticker/ScrambleText motion, and DOM-omitted masking.
  */
 export function LedgerPreview({ t, lang }: LedgerPreviewProps) {
+  const { calm } = useSettings();
   const [revealed, setRevealed] = useState(false);
+  const scopeRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const reduced =
+        typeof window !== 'undefined' &&
+        (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+      if (!revealed || calm || reduced) return;
+      ensureMotionTokens();
+      for (const el of scopeRef.current?.querySelectorAll<HTMLElement>('.ks-scramble-amount') ?? []) {
+        const finalText = el.dataset.final ?? '';
+        gsap.fromTo(
+          el,
+          { scrambleText: { text: '₹•••', chars: '0123456789' } },
+          {
+            scrambleText: { text: finalText, chars: '0123456789' },
+            duration: 0.5,
+            ease: EASINGS.out,
+          }
+        );
+      }
+      for (const ticker of scopeRef.current?.querySelectorAll<HTMLElement>('.ks-ledger-ticker') ?? []) {
+        const target = Number(ticker.dataset.target ?? '0');
+        const counter = { val: 0 };
+        gsap.to(counter, {
+          val: target,
+          duration: DURATIONS_S.dur5,
+          ease: EASINGS.out,
+          snap: { val: 1 },
+          onUpdate: () => {
+            ticker.textContent = `₹${Math.round(counter.val)}`;
+          },
+        });
+      }
+    },
+    { scope: scopeRef, dependencies: [revealed, calm] }
+  );
 
   return (
     <section
+      ref={scopeRef}
       id="ledger"
       aria-labelledby="ledger-preview-heading"
       lang={lang}
@@ -45,7 +91,10 @@ export function LedgerPreview({ t, lang }: LedgerPreviewProps) {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="khata-slip khata-slip-perforated space-y-4 rounded-b-[var(--r-md)] p-6 pt-8">
+        <div
+          data-glow
+          className="ks-ledger-slip khata-slip khata-slip-perforated space-y-4 rounded-b-[var(--r-md)] p-6 pt-8"
+        >
           <div className="flex items-center justify-between border-b border-[var(--surface-border-color)] pb-2">
             <h3 className="text-lg font-bold text-[var(--paper)]">
               {t.home.ledgerPreview.slipTitle}
@@ -71,7 +120,13 @@ export function LedgerPreview({ t, lang }: LedgerPreviewProps) {
                 </div>
                 <span className="font-bold text-[var(--honey)]">
                   {revealed ? (
-                    entry.amount
+                    <span
+                      className="ks-scramble-amount ks-ledger-ticker"
+                      data-final={entry.amount}
+                      data-target={entry.amount.replace(/\D/g, '')}
+                    >
+                      {entry.amount}
+                    </span>
                   ) : (
                     <span aria-label={t.home.ledgerPreview.hiddenLabel}>
                       {t.home.ledgerPreview.masked}

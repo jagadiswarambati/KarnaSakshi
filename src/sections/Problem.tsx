@@ -41,13 +41,43 @@ export function Problem({ t, lang }: ProblemProps) {
             aria-label={t.home.problem.counterLabel}
           >
             {/* Shop counter */}
-            <rect x="24" y="156" width="372" height="50" rx="8" fill="#1E2650" stroke="#B7BCD6" strokeOpacity="0.4" />
-            <rect x="44" y="130" width="52" height="26" rx="4" fill="#0C1024" stroke="#FF8F1F" strokeWidth="2" />
+            <rect
+              className="ks-prob-counter"
+              x="24"
+              y="156"
+              width="372"
+              height="50"
+              rx="8"
+              fill="#1E2650"
+              stroke="#B7BCD6"
+              strokeOpacity="0.4"
+            />
+            <rect
+              className="ks-prob-counter"
+              x="44"
+              y="130"
+              width="52"
+              height="26"
+              rx="4"
+              fill="#0C1024"
+              stroke="#FF8F1F"
+              strokeWidth="2"
+            />
             <text x="70" y="148" textAnchor="middle" fill="#F5EEDC" fontSize="14" fontWeight="700">
               ₹400
             </text>
             {/* Customer speech bubble */}
-            <rect x="116" y="28" width="278" height="72" rx="16" fill="#0C1024" stroke="#F3C969" strokeWidth="2" />
+            <rect
+              className="ks-prob-counter"
+              x="116"
+              y="28"
+              width="278"
+              height="72"
+              rx="16"
+              fill="#0C1024"
+              stroke="#F3C969"
+              strokeWidth="2"
+            />
             <path d="M148 100l-14 22 28-22" fill="#0C1024" stroke="#F3C969" strokeWidth="2" />
             <text x="134" y="68" fill="#F5EEDC" fontSize="14" fontWeight="600">
               {t.home.problem.bubble}
@@ -57,22 +87,38 @@ export function Problem({ t, lang }: ProblemProps) {
 
         <div className="space-y-4 md:col-span-6">
           <ul className="space-y-3">
-            {t.home.problem.options.map((opt) => (
+            {t.home.problem.options.map((opt, idx) => (
               <li
                 key={opt.title}
-                className="border-l-4 border-[var(--honey)] bg-[var(--surface)] px-4 py-3"
+                className={`ks-prob-opt-${idx} relative border-l-4 border-[var(--honey)] bg-[var(--surface)] px-4 py-3`}
               >
                 <p className="font-bold text-[var(--paper)]">{opt.title}</p>
                 <p className="mt-1 inline-flex items-center gap-2 text-sm font-medium text-[var(--honey)]">
                   {renderIcon(opt.kind)}
                   <span>{opt.cost}</span>
                 </p>
+                {idx === 1 && (
+                  <svg
+                    viewBox="0 0 240 24"
+                    className="pointer-events-none absolute inset-x-3 top-1/2 h-4 w-[calc(100%-1.5rem)] -translate-y-1/2"
+                    aria-hidden="true"
+                  >
+                    <path
+                      className="ks-prob-crack"
+                      d="M2 14 L54 8 L108 16 L168 6 L238 14"
+                      stroke="#FF8F1F"
+                      strokeWidth="2"
+                      fill="none"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                )}
               </li>
             ))}
           </ul>
 
           <p
-            className="pt-2 font-bold text-[var(--saffron)]"
+            className="ks-prob-closing pt-2 font-bold text-[var(--saffron)]"
             style={{ fontSize: 'var(--step-2)' }}
           >
             {t.home.problem.closing}

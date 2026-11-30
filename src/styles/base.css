@@ -132,6 +132,33 @@ h1, h2, h3, .font-display {
   }
 }
 
+/* Cursor-follow radial glow for ledger slips (fine pointer only) */
+[data-glow] {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-glow]::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: var(--glow-opacity, 0);
+  transition: opacity var(--dur-2, 200ms) var(--ease-out, ease-out);
+  background: radial-gradient(
+    240px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+    rgba(255, 143, 31, 0.12),
+    transparent 70%
+  );
+}
+
+/* Route view transition cross-fade (320 ms) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-3, 320ms);
+  animation-timing-function: var(--ease-out, ease-out);
+}
+
 /* Respect OS reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

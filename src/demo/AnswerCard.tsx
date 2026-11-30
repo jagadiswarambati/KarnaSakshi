@@ -34,7 +34,11 @@ export function AnswerCard({
         : 'ks-panel';
 
   return (
-    <section aria-labelledby="answer-heading" className={`rounded-[var(--r-md)] p-5 ${cardClass}`}>
+    <section
+      data-tilt
+      aria-labelledby="answer-heading"
+      className={`rounded-[var(--r-md)] p-5 ${cardClass}`}
+    >
       <h2 id="answer-heading" className="text-sm font-semibold text-[var(--muted)]">
         {t.demo.answerTitle}
       </h2>

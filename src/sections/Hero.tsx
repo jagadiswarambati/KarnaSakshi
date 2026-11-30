@@ -18,6 +18,7 @@ export function Hero({ t, lang, onNavigate }: HeroProps) {
 
   return (
     <section
+      id="hero"
       aria-labelledby="hero-heading"
       lang={lang}
       className="mx-auto flex min-h-[calc(100svh-5rem)] max-w-5xl flex-col justify-center gap-8 px-4 py-12"
@@ -41,6 +42,7 @@ export function Hero({ t, lang, onNavigate }: HeroProps) {
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <a
               href="/demo"
+              data-magnetic
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/demo');
@@ -52,6 +54,7 @@ export function Hero({ t, lang, onNavigate }: HeroProps) {
 
             <a
               href="#moment"
+              data-magnetic
               className="inline-flex min-h-12 items-center rounded-full border-2 border-[var(--paper)] px-6 py-3 font-semibold text-[var(--paper)] no-underline hover:bg-[var(--surface)]"
             >
               {t.home.ctaScene}
@@ -59,6 +62,7 @@ export function Hero({ t, lang, onNavigate }: HeroProps) {
 
             <a
               href="/demo"
+              data-magnetic
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/demo');
@@ -70,7 +74,7 @@ export function Hero({ t, lang, onNavigate }: HeroProps) {
           </div>
         </div>
 
-        <div className="flex justify-center md:col-span-4">
+        <div className="ks-hero-orb flex justify-center md:col-span-4">
           <VoiceOrb
             state="idle"
             calm={calm}

@@ -7,6 +7,10 @@
   "badge": {
     "simulated": "Simulated UPI alerts · Prototype"
   },
+  "intro": {
+    "skip": "Skip intro",
+    "announced": "KarnaSakshi"
+  },
   "nav": {
     "home": "Story home",
     "demo": "Live demo",
@@ -83,6 +87,8 @@
     "moment": {
       "heading": "The 5-second moment",
       "skipLink": "Skip the story",
+      "prevBtn": "Previous",
+      "nextBtn": "Next",
       "steps": [
         {
           "num": "1",

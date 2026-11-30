@@ -27,12 +27,27 @@ export function Trust({ t, lang }: TrustProps) {
         </h2>
 
         <p
-          className="font-display inline-block font-bold text-[var(--muted)]"
+          className="font-display relative inline-block font-bold text-[var(--muted)]"
           style={{ fontSize: 'var(--step-4)' }}
         >
-          <s className="decoration-[var(--saffron)] decoration-4">
-            {t.never.heroWord}
-          </s>
+          <s className="no-underline">{t.never.heroWord}</s>
+          <svg
+            viewBox="0 0 220 20"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-x-0 top-1/2 h-4 w-full -translate-y-1/2"
+            aria-hidden="true"
+          >
+            <line
+              className="ks-trust-strike"
+              x1="4"
+              y1="10"
+              x2="216"
+              y2="10"
+              stroke="#FF8F1F"
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
+          </svg>
         </p>
       </div>
 
