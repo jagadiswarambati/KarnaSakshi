@@ -84,7 +84,7 @@ export function SiteFooter({ route, onNavigate, t, lang }: SiteFooterProps) {
             {t.home.footer.termsLink}
           </a>
           <a
-            href="https://github.com/karnasakshi/karnasakshi"
+            href="https://github.com/jagadiswarambati/KarnaSakshi"
             target="_blank"
             rel="noopener noreferrer"
             className={linkClass(false)}
