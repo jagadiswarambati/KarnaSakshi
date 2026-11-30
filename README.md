@@ -1,206 +1,407 @@
-# KarnaSakshi (कर्णसाक्षी) — "Ear-Witness"
+# KarnaSakshi (कर्णसाक्षी) — Ear-Witness
 
 **A voice-first payment-claim checker and udhaar ledger for shopkeepers who cannot see their phone screen.**
 
-Built for the Scaler × Wispr Flow *India Runs on Voice* hackathon, Round 2.
-Theme: **Livelihoods and small business** (with **Everyday access for all**).
-
-> **Honest status:** UPI alerts in this prototype are **simulated**. The Android notification reader is the *next* build, not part of this one. Nothing in this app says a payment is "verified".
-
----
-
-## The problem in one scene
-
-A customer buys ₹400 of goods and says, *"Bhaiya, ₹250 bhej diya, ₹150 udhaar."*
-A sighted shopkeeper glances at an alert. A blind shopkeeper has three bad options: trust the claim, let a soundbox announce amounts to the whole street without linking them to a customer, or hand his phone to a stranger. Each costs money, privacy or independence.
-
-KarnaSakshi is built for that five-second moment:
-
-1. He presses **one trigger** and asks: *"Ramesh ne ₹250 diya?"*
-2. The app checks the payment alerts on the phone (amount and time are the main evidence, the payer name is only a hint).
-3. It answers **privately, in his ear**: *"One alert seen. PhonePe, 200 rupees from Ramesh K, 40 seconds ago. That is 50 rupees less."*
-4. He says *"Fifty udhaar"*. The app reads back the name and amount, waits for *"haan"*, saves to a ledger **on the device**, and allows **10 seconds to say "wapas"** (undo).
-5. A short Hindi + English receipt is ready to send.
-
-Nothing is written to the ledger without a spoken or typed confirmation, and never when the figures can be neither heard (private mode on) nor seen ("Show figures" on).
+<p align="center">
+  <strong>Scaler × Wispr Flow — India Runs on Voice | Round 2</strong><br/>
+  Theme: Livelihoods and Small Business · Everyday Access for All
+</p>
 
 ---
 
-## Run it (judges: this is the 60-second path)
+## About the Project
 
-Requirements: Docker with Compose v2. **No API keys. No `.env` file needed.**
+KarnaSakshi helps blind and low-vision shopkeepers independently handle payment claims and customer credit (udhaar) through voice interaction.
+
+Imagine a customer buying ₹400 worth of goods and saying:
+
+> "Bhaiya, ₹250 bhej diya, ₹150 udhaar."
+
+A sighted shopkeeper can quickly check the payment notification. A blind shopkeeper may have to trust the customer's claim, rely on a public soundbox, or ask someone else to check their phone.
+
+KarnaSakshi addresses this problem by providing **private, voice-based payment information and a confirmation-driven credit ledger.**
+
+### How it works
+
+1. **Ask:** The shopkeeper presses one large trigger and asks, "Ramesh ne ₹250 diya?"
+2. **Check:** The app examines available payment alerts using amount and time as primary matching signals. The payer name is only a hint.
+3. **Listen:** It privately reports what the simulated alert contains, for example: "One alert seen. PhonePe, 200 rupees from Ramesh K, 40 seconds ago. That is 50 rupees less."
+4. **Record:** The shopkeeper says "Fifty udhaar." The app reads back the customer's name and amount and waits for confirmation.
+5. **Undo:** The latest ledger entry can be reversed by saying "Wapas" within 10 seconds.
+6. **Receipt:** A Hindi and English receipt becomes available to copy or share through WhatsApp.
+
+**Important:** UPI alerts are simulated in this prototype. No real payment is verified, and the Android notification reader is planned for a future build.
+
+---
+
+## Key Features
+
+| Feature | Description |
+|---|---|
+| Voice-first interaction | Speak or type commands in English, Hinglish or Hindi |
+| Payment-claim checking | Compare claims against available simulated alerts |
+| Intelligent matching | Prioritises amount and time; treats payer name as a hint |
+| Udhaar ledger | Maintain customer credit records locally |
+| Spoken confirmation | No ledger entry without confirmation |
+| 10-second undo | Reverse the latest entry within the undo window |
+| Private mode | Prevents amounts and names from being spoken without the earbud toggle enabled |
+| Sensitive-data filtering | Ignores balances, OTPs, PINs and unsupported notifications |
+| Payment-request detection | Warns users that payment requests are not received payments |
+| Bilingual receipts | Generate Hindi and English receipts |
+| Accessibility-focused UI | Large controls, keyboard support, high contrast and typed fallback |
+| Offline-first decision logic | Core matching and ledger operations require no external API |
+
+---
+
+## Quick Start
+
+### Requirements
+
+- Docker
+- Docker Compose v2
+- Chrome recommended for microphone input
+
+No API keys or `.env` file are required.
+
+### 1. Clone the repository
 
 ```bash
-git clone <YOUR-PUBLIC-REPO-URL> karnasakshi
+git clone <YOUR-PUBLIC-REPO-URL>
 cd karnasakshi
+```
+
+### 2. Start the application
+
+```bash
 docker compose up --build
 ```
 
-Open **http://localhost:3000** in **Chrome (desktop or Android)** for microphone input. Voice input support varies by browser, and typed input works everywhere.
+### 3. Open the application
 
-- Microphone input only works on `localhost` or HTTPS (browser rule for secure contexts).
-- If the microphone or a Hindi voice is not available, use the **"Type instead"** box. Every feature works by typing.
-- If port 3000 is busy, change the left side of `"3000:3000"` in `docker-compose.yml`.
+Visit:
 
-Run the tests (no install step, no dependencies):
+**http://localhost:3000**
 
-```bash
-docker compose run --rm app node --test
-# or, with Node 24+ installed locally:
-npm test
+Use Chrome on desktop or Android for the best microphone compatibility.
+
+> **Note:** Microphone access requires HTTPS or localhost. If voice recognition or Hindi speech is unavailable, use the built-in **Type instead** option. All core features remain accessible through typed input.
+
+If port 3000 is already occupied, change the host-side port in `docker-compose.yml`:
+
+```yaml
+ports:
+  - "3001:3000"
 ```
 
----
-
-## Try the demo flow (about 40 seconds)
-
-The page has a **"Simulated phone"** panel. It stands in for the shopkeeper's notifications.
-
-1. In the panel, press **"PhonePe: Ramesh K ₹200 (40 s ago)"**.
-2. Press the big **Speak** button (or press **Space**) and say or type: **"Ramesh ne 250 diya?"**
-3. Listen: one alert, ₹200, ₹50 less.
-4. Say or type: **"Fifty udhaar"** → hear the read-back → say **"haan"**.
-5. Say **"wapas"** within 10 seconds to undo.
-6. Wait out the 10-second undo window. The receipt then appears with **Copy** and **WhatsApp** buttons.
-
-Other presets show the safety behaviour: a **payment request** (warned, not counted), a **bank SMS with balance and OTP** (ignored, never spoken), and an **app outside the allowed list** (ignored).
-
-By design, figures on screen are **masked**. Use **"Show figures (demo)"** in Settings to reveal them for a sighted helper or a video.
+The application will then be available at `http://localhost:3001`.
 
 ---
 
-## Voice commands
+## 60-Second Demo
 
-| You say (examples) | What happens |
+The prototype includes a **Simulated Phone** panel to demonstrate how payment alerts are processed.
+
+| Step | Action |
 |---|---|
-| "Ramesh ne 250 diya?", "Did Ramesh pay 250?", "रमेश ने ढाई सौ दिया?" | Checks alerts, speaks what it saw |
-| "Fifty udhaar", "50 udhaar", "udhaar likh do" | Prepares an udhaar entry and reads it back |
-| "Cash" / "nakad" | Reminds you to collect the difference in cash (no ledger write) |
-| "Haan" / "yes" / "हाँ" | Confirms the entry being read back |
-| "Nahi" / "cancel" / "रुको" | Cancels, saves nothing |
-| "Wapas" / "undo" / "वापस" | Removes the latest entry within 10 seconds |
-| "Ramesh ka udhaar kitna?" | Speaks that customer's udhaar total (private mode only) |
+| 1 | Select `PhonePe: Ramesh K ₹200 (40 s ago)` |
+| 2 | Press the large **Speak** button or Space |
+| 3 | Ask: `Ramesh ne 250 diya?` |
+| 4 | Listen to the alert information and ₹50 difference |
+| 5 | Say: `Fifty udhaar` |
+| 6 | Listen to the read-back and say `Haan` |
+| 7 | Say `Wapas` within 10 seconds to undo |
+| 8 | After the undo window expires, view the receipt and use Copy or WhatsApp |
 
-Amounts can be digits, English words, or Hindi number words (for example "do sau pachas", "dhai sau", "dedh sau", "ढाई सौ").
+### Additional safety demonstrations
+
+- **Payment request:** Warns the shopkeeper instead of counting it as received money.
+- **Bank SMS:** Ignores sensitive information such as balances and OTPs.
+- **Unsupported app:** Ignores alerts from applications outside the allowed list.
+
+By default, figures are masked on screen. Enable **Show figures (demo)** in Settings when a sighted helper or judge needs to see them.
 
 ---
 
-## What it says, and what it will never say
+## Voice Commands
 
-| It reports | It never does |
+| Command | Expected behaviour |
 |---|---|
-| Which app sent an alert, the amount, and how long ago | Say "verified" or "confirmed payment" |
-| "No alert seen" plus advice to check the bank app before handing over anything valuable | Treat "no alert" as proof of non-payment |
-| A **payment request** is *not* a payment: "do not approve it" | Count requests as money received |
-| That the payer name differs from the name you said | Reject a payment only because the name differs |
-| Nothing about balances, OTPs, PINs or card data | Speak or store balances or OTPs |
-| Amounts and names **only in private mode** (earbud toggle on) | Speak amounts aloud when private mode is off |
-| An udhaar entry only when you can hear the read-back (private mode) or see it (figures shown) | Ask for a "haan" you cannot hear or see |
+| `Ramesh ne 250 diya?` | Checks available alerts |
+| `Did Ramesh pay 250?` | Checks available alerts |
+| `रमेश ने ढाई सौ दिया?` | Checks available alerts in Hindi |
+| `Fifty udhaar` | Prepares a ₹50 credit entry |
+| `50 udhaar` | Prepares a ₹50 credit entry |
+| `Udhaar likh do` | Starts the credit-entry flow |
+| `Cash` / `Nakad` | Reminds the shopkeeper to collect the difference in cash |
+| `Haan` / `Yes` / `हाँ` | Confirms the pending entry |
+| `Nahi` / `Cancel` / `रुको` | Cancels the pending entry |
+| `Wapas` / `Undo` / `वापस` | Reverses the latest entry within 10 seconds |
+| `Ramesh ka udhaar kitna?` | Reads Ramesh's outstanding credit in private mode |
+
+### Supported amount formats
+
+- Numeric: `250`
+- English: `Two hundred fifty`
+- Hindi: `Do sau pachas`
+- Hindi number variations: `Dhai sau`, `Dedh sau`
+- Devanagari: `ढाई सौ`
 
 ---
 
-## Architecture
+## Safety and Privacy by Design
 
-No framework, no build step, **zero runtime dependencies**. A deterministic rules engine does all payment matching. There is **no LLM and no network call** in the answer path, so it cannot hallucinate a payment.
+KarnaSakshi is designed to communicate what an alert says, not to certify that money has arrived.
 
-```
- voice / typed text
-        |
-   [STT adapter]  <-- port: swap Web Speech for any other engine
-        |
-   utterance --> intents (Hinglish/English/Devanagari) --> amounts, names
-        |
-   dialogue state machine (pure reducer) --effects--> speak / write ledger / timers
-        |                                   |
-   matcher (amount + time first,            ledger (device storage, undo)
-   name as a hint)                          receipt (Hindi + English)
-        ^
-   sanitizer  <-- alert source port: Simulator (now) | Webhook (optional) | Android (next)
-        |
-   [TTS adapter] --> earbud
-```
+### What the application reports
 
-```
-server/    tiny Node HTTP server: static files, /healthz, /api/config, optional /api/alerts
-public/    index.html, styles.css, app.js (composition root)
-  core/    pure logic: numbers, translit, intents, sanitizer, matcher, dialogue, ledger, receipt, messages
-  adapters/ stt, tts, storage, alert sources
-tests/     node:test unit tests for every core module
-```
+- Application that generated the alert.
+- Amount mentioned in the alert.
+- Time elapsed since the alert.
+- Whether the amount matches the customer's claim.
+- Whether the payer name differs from the name provided.
+- Whether a payment alert was found.
+
+### What the application never claims or does
+
+- Never labels a payment as verified or confirmed.
+- Never treats the absence of an alert as proof of non-payment.
+- Never counts a payment request as received money.
+- Never speaks or stores balances, OTPs, PINs or card information.
+- Never speaks amounts or names when private mode is disabled.
+- Never creates an udhaar entry without an audible or visible read-back and confirmation.
+
+> **Safety principle:** An alert is evidence of a notification, not proof of a successful bank transaction. Shopkeepers should check their bank application before handing over valuable goods when payment remains uncertain.
 
 ---
 
-## Six engineering pillars (how each is enforced in code)
+## System Architecture
 
-| Pillar | Concrete practice in this repo |
+KarnaSakshi follows a lightweight, modular architecture built around deterministic business logic.
+
+```text
+             Voice / Typed Input
+                     |
+                 STT Adapter
+                     |
+                  Utterance
+                     |
+              Intent Recognition
+                     |
+           Amount & Name Extraction
+                     |
+            Dialogue State Machine
+                 /         \
+                /           \
+       Payment Matcher    Udhaar Ledger
+              |                |
+        Alert Sanitizer    Undo / Storage
+              |                |
+        Alert Source       Receipt Builder
+              |
+       Simulated Alerts
+              |
+        Spoken Response
+              |
+          TTS Adapter
+```
+
+### Technology Stack
+
+| Layer | Technology |
 |---|---|
-| **1. Security and privacy** | Strict Content-Security-Policy, no inline scripts or styles, no `eval`, no `innerHTML` with dynamic data. Raw notification text is never stored or logged. Speech strings are built only from whitelisted fields (construct, do not filter). Container runs as non-root, read-only filesystem, all Linux capabilities dropped. Webhook (optional) needs a bearer token compared in constant time. |
-| **2. Reliability** | Starts with no keys and no `.env`. Every external capability (speech input, speech output, storage, network) is feature-detected and has a fallback. Corrupt stored data is quarantined, not crashed on. Health check in Compose. Graceful shutdown. |
-| **3. Code quality and testability** | Pure functions and a pure dialogue reducer with explicit effects. Clock is injected, so time-based behaviour is testable. JSDoc types. Small modules with one responsibility. `node:test` suites for every core module, including Hindi number words and Devanagari names. |
-| **4. Adaptability** | Ports and adapters for speech-to-text, text-to-speech, storage and alert sources. Message catalogue per locale (English-India and Hindi), with a test that both have identical keys. Allowed apps, claim window and limits are configuration. |
-| **5. Performance** | Local decision time is a few milliseconds. No framework, no CDN, no web fonts. Total front-end payload kept small. Speech services dominate latency, so the UI shows status immediately. |
-| **6. Accessibility and inclusive UX** | One large trigger plus **Space** key. Barge-in (press again to interrupt speech). Live-region status, labelled controls, visible focus, high contrast, 48px+ touch targets, reduced-motion support. Typed fallback always visible. Masked screen output protects privacy on a shared screen. |
+| Frontend | HTML, CSS, JavaScript |
+| Backend | Node.js HTTP server |
+| Speech-to-text | Browser Web Speech API |
+| Text-to-speech | Browser Speech Synthesis API |
+| Storage | Browser device storage |
+| Testing | Node.js built-in `node:test` |
+| Deployment | Docker and Docker Compose |
+| Architecture | Modular ports and adapters |
 
-These six are our own engineering checklist, not an industry standard.
+**No frontend framework, build step, LLM or external API is required.**
+
+### Project Structure
+
+```text
+karnasakshi/
+│
+├── server/
+│   └── Node HTTP server
+│
+├── public/
+│   ├── index.html
+│   ├── styles.css
+│   ├── app.js
+│   │
+│   ├── core/
+│   │   ├── numbers
+│   │   ├── translit
+│   │   ├── intents
+│   │   ├── sanitizer
+│   │   ├── matcher
+│   │   ├── dialogue
+│   │   ├── ledger
+│   │   ├── receipt
+│   │   └── messages
+│   │
+│   └── adapters/
+│       ├── stt
+│       ├── tts
+│       ├── storage
+│       └── alert sources
+│
+├── tests/
+│   └── Core module test suites
+│
+├── docs/
+├── Dockerfile
+├── docker-compose.yml
+├── package.json
+└── .env.example
+```
+
+---
+
+## Six Engineering Pillars
+
+These are the project's own engineering principles and implementation checklist, not an external certification or industry standard.
+
+| Pillar | Implementation |
+|---|---|
+| Security & Privacy | Strict Content Security Policy, no `eval`, no unsafe dynamic HTML insertion, notification sanitization, non-root container and optional constant-time webhook token comparison |
+| Reliability | No mandatory API keys, capability detection, typed fallback, graceful shutdown and Docker health checks |
+| Code Quality | Pure functions, deterministic dialogue reducer, injected clock, JSDoc types and Node.js test suites |
+| Adaptability | Replaceable speech, storage and alert-source adapters; configurable limits and bilingual message catalogues |
+| Performance | Lightweight frontend, no framework, no CDN and local deterministic decision logic |
+| Accessibility | Large trigger, Space-key support, barge-in, live-region announcements, visible focus, high contrast and masked screen output |
 
 ---
 
 ## Configuration
 
-All optional. See `.env.example`. The app starts without a `.env` file.
+All configuration options are optional.
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `PORT` | `3000` | Port inside the container |
-| `HOST` | `0.0.0.0` | Bind address inside the container |
-| `CLAIM_WINDOW_MINUTES` | `15` | How far back alerts count for a claim |
-| `MAX_AMOUNT_RUPEES` | `100000` | Largest amount the app will accept |
-| `ALERT_WEBHOOK_TOKEN` | *(empty)* | If empty, the webhook inbox is **disabled**. If set, enables `POST /api/alerts` |
+| Variable | Default | Description |
+|---|---:|---|
+| `PORT` | `3000` | Server port |
+| `HOST` | `0.0.0.0` | Server bind address |
+| `CLAIM_WINDOW_MINUTES` | `15` | Alert matching time window |
+| `MAX_AMOUNT_RUPEES` | `100000` | Maximum accepted amount |
+| `ALERT_WEBHOOK_TOKEN` | Empty | Enables the optional alert webhook when configured |
 
----
+If `ALERT_WEBHOOK_TOKEN` is empty, the webhook inbox remains disabled.
 
-## Dependencies and what happens if they fail
-
-| Dependency | Used for | If costly or unavailable |
-|---|---|---|
-| Browser speech recognition (Web Speech API) | Voice input | In Chrome, audio is sent to the browser vendor's speech service, so **voice input needs internet and is not private to the device**. It is unsupported in some browsers. Fallback: typed input. The speech layer is a port, so another engine (for example on-device or a dedicated voice service) can be plugged in. |
-| Browser speech synthesis | Voice output | Voice availability differs by device. Fallback: English voice, then on-screen text. |
-| Browser device storage | Ledger | If blocked, the app warns and keeps data in memory for the session. |
-| Docker + Node | Running the demo | Static assets and one small server. No paid services. |
-
-Privacy note: payment alerts and the ledger stay on the device (in this build, in the browser). **Spoken audio is processed by the browser's speech service** when you use voice input. We say this plainly because the user base is privacy-sensitive.
+Refer to `.env.example` for the available settings.
 
 ---
 
-## Limits of this prototype
+## Running Tests
 
-- Alerts are **simulated**. Real notification formats and app identifiers must be captured from real devices before the Android build.
-- A customer paying in two parts for one bill is not combined into one match.
-- The same alert can be used for two different claims. A "already counted" guard is planned, not built.
-- Whole rupees only. Paise are not parsed.
-- Hindi and English only. Speech accuracy in a noisy shop is not yet measured.
-- Earbud detection is a **manual toggle**. A web page has no dependable way to know an earbud is connected.
-- Not tested with real blind shopkeepers yet. The design comes from the scenario above, not from field research. **[Add interview notes here once you have them.]**
+The project uses Node.js's built-in test runner.
 
-## What is next
+### With Docker
 
-1. Android companion that reads the shopkeeper's own notifications with permission (no bank login).
-2. Field trials with blind and low-vision shopkeepers and accessibility trainers.
-3. Duplicate-alert guard and split payments.
-4. More Indian languages through the speech port.
-5. Elderly and hands-busy shopkeepers as a second user group.
+```bash
+docker compose run --rm app node --test
+```
+
+### With Node.js 24+
+
+```bash
+npm test
+```
+
+The test suites cover core functionality, including:
+
+- Hindi number parsing.
+- English and Devanagari name handling.
+- Intent recognition.
+- Notification sanitization.
+- Payment matching.
+- Dialogue state transitions.
+- Ledger operations and undo.
+- Receipt generation.
+- Bilingual message catalogue consistency.
+
+No separate test dependency installation is required.
 
 ---
 
-## Team and links
+## Privacy and Technical Limitations
 
-- Team: **[names]**
-- Demo video: **[YouTube link]**
-- Pitch deck: **[PDF link or `docs/`]**
-- Live link (optional): **[URL]**
+| Component | Current behaviour |
+|---|---|
+| Payment alerts | Simulated locally |
+| Payment verification | Not implemented |
+| Voice recognition | Browser Web Speech API |
+| Audio processing | Voice input may be sent to the browser vendor's speech service |
+| Speech output | Browser Speech Synthesis API |
+| Ledger | Stored in browser device storage |
+| Backend | Lightweight local Node.js server |
+| Internet requirement | Core matching is local; browser voice recognition may require internet |
+
+**Privacy considerations:**
+
+- Payment alerts and ledger data remain within the prototype's device/browser storage flow.
+- Raw notification text is not stored or logged.
+- Browser speech recognition may transmit audio to the browser vendor's service.
+- If browser storage is unavailable, the application warns the user and falls back to session memory.
+
+---
+
+## Current Limitations
+
+This is a working prototype, not a production payment-verification system.
+
+1. **Simulated alerts:** Real UPI notification integration is not implemented.
+2. **No Android notification reader yet:** This is planned for the next build.
+3. **No duplicate-alert protection:** The same alert may currently be matched against multiple claims.
+4. **Split payments:** Multiple payments for a single purchase are not combined.
+5. **Whole rupees only:** Paise are not currently supported.
+6. **Language support:** English and Hindi only.
+7. **No noisy-environment field testing:** Speech accuracy in real shops has not been measured.
+8. **Manual earbud toggle:** Browser applications cannot reliably detect connected earbuds.
+9. **Field validation pending:** The prototype has not yet been tested with real blind or low-vision shopkeepers.
+
+---
+
+## Roadmap
+
+- [ ] Android companion with permission-based notification reading.
+- [ ] Duplicate-alert detection.
+- [ ] Support for split payments.
+- [ ] More Indian languages.
+- [ ] Field trials with blind and low-vision shopkeepers.
+- [ ] Accessibility testing with trainers and real users.
+- [ ] Explore support for elderly and hands-busy shopkeepers.
+
+---
+
+## Team and Project Links
+
+| Resource | Link |
+|---|---|
+| Team | [Add team member names] |
+| GitHub Repository | [Add repository URL] |
+| Demo Video | [Add YouTube link] |
+| Pitch Deck | [Add PDF link] |
+| Live Demo | [Add deployment URL] |
+
+---
+
+## Built For
+
+**Scaler × Wispr Flow — India Runs on Voice Hackathon, Round 2**
+
+**Theme:** Livelihoods and Small Business  
+**Focus:** Everyday Access for All
 
 ## License
 
-**[Choose a license, for example MIT, and add a LICENSE file.]**
-#   K a r n a S a k s h i  
- 
+[Choose a license, such as MIT, and add a `LICENSE` file before claiming the project is MIT-licensed.]
+
+---
+
+<p align="center">
+  <strong>KarnaSakshi — Hear the claim. Check the alert. Record with confidence.</strong>
+</p>
