@@ -2,9 +2,9 @@ import { Badge } from './components/Badge.tsx';
 import { LiveRegionProvider } from './components/LiveRegion.tsx';
 import { SkipLinks } from './components/SkipLinks.tsx';
 import { TopBar } from './components/TopBar.tsx';
+import { DemoPage } from './demo/DemoPage.tsx';
 import { SettingsProvider, useSettings } from './engine/settings.tsx';
 import { getCatalogue } from './i18n/index.ts';
-import { DemoPage } from './pages/DemoPage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { useRoute } from './router.ts';
 
