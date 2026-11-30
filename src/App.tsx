@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { LazyMotion, domAnimation } from 'motion/react';
 import * as m from 'motion/react-m';
 import { Badge } from './components/Badge.tsx';
@@ -49,13 +50,18 @@ function AppShell() {
   const [route, rawNavigate] = useRoute();
   const { lang, calm } = useSettings();
   const t = getCatalogue(lang);
+  const isFirstRenderRef = useRef(true);
+
+  useEffect(() => {
+    isFirstRenderRef.current = false;
+  }, []);
 
   const navigate = (to: AppRoute) => rawNavigate(to, { calm });
   const supportsViewTransition =
     typeof document !== 'undefined' &&
     typeof (document as Document & { startViewTransition?: unknown }).startViewTransition ===
       'function';
-  const useMotionFade = !calm && !supportsViewTransition;
+  const useMotionFade = !calm && !supportsViewTransition && !isFirstRenderRef.current;
 
   const renderRoute = () => {
     if (route === '/demo') {

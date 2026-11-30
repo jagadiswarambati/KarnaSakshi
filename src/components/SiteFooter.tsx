@@ -32,9 +32,9 @@ export function SiteFooter({ route, onNavigate, t, lang }: SiteFooterProps) {
   return (
     <footer
       lang={lang}
-      className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-8 pb-24 sm:pb-10"
+      className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-8 pb-24 min-[900px]:pb-10"
     >
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between min-[900px]:pl-72 min-[1900px]:pl-4">
         <div className="space-y-1.5">
           <Lockup size="sm" />
           <p className="text-xs leading-relaxed text-[var(--muted)]">
