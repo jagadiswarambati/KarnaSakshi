@@ -51,7 +51,7 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
   };
 
   const navLinkClass = (active: boolean) =>
-    `inline-flex min-h-12 items-center rounded-full px-3.5 py-2 text-sm font-medium no-underline transition-colors ${
+    `inline-flex min-h-12 items-center whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium no-underline transition-colors ${
       active
         ? 'bg-[var(--g-blue-soft)] font-semibold text-[var(--g-blue-ink)]'
         : 'text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]'
@@ -72,7 +72,7 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
         <span className="bg-[var(--g-green)]" />
       </div>
 
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2">
         <a
           href="/"
           onClick={(e) => navigateAnchor(e, '/')}
@@ -83,7 +83,7 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
 
         <nav
           aria-label={t.nav.primaryLabel}
-          className="hidden flex-wrap items-center gap-1 lg:flex"
+          className="hidden flex-wrap items-center gap-1 xl:flex"
         >
           <a
             href="/"
@@ -176,7 +176,7 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
           </button>
         </nav>
 
-        <div className="flex flex-wrap items-center gap-2 lg:hidden">
+        <div className="flex flex-wrap items-center gap-2 xl:hidden">
           <a
             href={primaryCtaTarget}
             onClick={(e) => navigateAnchor(e, primaryCtaTarget)}
@@ -207,7 +207,7 @@ export function TopBar({ route, onNavigate, t }: TopBarProps) {
         <nav
           id="mobile-nav-drawer"
           aria-label={t.nav.primaryLabel}
-          className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-4 lg:hidden"
+          className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-4 xl:hidden"
         >
           <div className="mx-auto flex max-w-6xl flex-col gap-3">
             <div className="flex flex-wrap gap-2">
