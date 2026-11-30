@@ -90,6 +90,15 @@ export function HistoryPage({ t, lang, onNavigate }: HistoryPageProps) {
     };
   }, []);
 
+  // Stop any active Read Aloud immediately if Private Mode is turned off mid-speech.
+  useEffect(() => {
+    if (!settings.privateMode && speakingId !== null) {
+      speechTokenRef.current += 1;
+      ttsRef.current.cancel();
+      setSpeakingId(null);
+    }
+  }, [settings.privateMode, speakingId]);
+
   const stopReading = useCallback(() => {
     speechTokenRef.current += 1;
     ttsRef.current.cancel();
@@ -282,7 +291,7 @@ export function HistoryPage({ t, lang, onNavigate }: HistoryPageProps) {
         <div className="flex items-center bg-[var(--surface)] p-5">
           <button
             type="button"
-            disabled={rawRecords.length === 0 && speakingId !== 'all'}
+            disabled={filteredEntries.length === 0 && speakingId !== 'all'}
             onClick={() => {
               const script = buildAllHistorySpeechText(filteredEntries, {
                 privateMode: settings.privateMode,
