@@ -129,39 +129,7 @@ export function LegalLayout({
         </dl>
       </section>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-[240px_minmax(0,1fr)]">
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <nav
-            aria-label={t.legal.common.tocHeading}
-            className="rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--surface)] p-3"
-          >
-            <p className="px-2.5 py-1.5 text-sm font-semibold text-[var(--text)]">
-              {t.legal.common.tocHeading}
-            </p>
-            <ul className="mt-1 space-y-1">
-              {doc.sections.map((section) => {
-                const isActive = activeId === section.id;
-                return (
-                  <li key={section.id}>
-                    <a
-                      href={`#${section.id}`}
-                      onClick={(e) => scrollToSection(e, section.id)}
-                      aria-current={isActive ? 'location' : undefined}
-                      className={`flex min-h-12 items-center rounded-[var(--r-sm)] px-2.5 py-2 text-sm no-underline transition-colors ${
-                        isActive
-                          ? 'bg-[var(--g-blue-soft)] font-semibold text-[var(--g-blue-ink)]'
-                          : 'text-[var(--muted)] hover:bg-[var(--bg)] hover:text-[var(--text)]'
-                      }`}
-                    >
-                      {section.heading}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        </aside>
-
+      <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_240px]">
         <div className="space-y-6">
           {doc.sections.map((section, idx) => {
             const stripe =
@@ -217,6 +185,38 @@ export function LegalLayout({
             </a>
           </div>
         </div>
+
+        <aside className="order-first lg:order-last lg:sticky lg:top-24 lg:max-h-[calc(100vh-11rem)] lg:self-start lg:overflow-y-auto">
+          <nav
+            aria-label={t.legal.common.tocHeading}
+            className="rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--surface)] p-3"
+          >
+            <p className="px-2.5 py-1.5 text-sm font-semibold text-[var(--text)]">
+              {t.legal.common.tocHeading}
+            </p>
+            <ul className="mt-1 space-y-1">
+              {doc.sections.map((section) => {
+                const isActive = activeId === section.id;
+                return (
+                  <li key={section.id}>
+                    <a
+                      href={`#${section.id}`}
+                      onClick={(e) => scrollToSection(e, section.id)}
+                      aria-current={isActive ? 'location' : undefined}
+                      className={`flex min-h-12 items-center rounded-[var(--r-sm)] px-2.5 py-2 text-sm no-underline transition-colors ${
+                        isActive
+                          ? 'bg-[var(--g-blue-soft)] font-semibold text-[var(--g-blue-ink)]'
+                          : 'text-[var(--muted)] hover:bg-[var(--bg)] hover:text-[var(--text)]'
+                      }`}
+                    >
+                      {section.heading}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </aside>
       </div>
     </main>
   );

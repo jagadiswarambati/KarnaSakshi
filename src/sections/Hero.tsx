@@ -52,14 +52,11 @@ export function Hero({ t, lang, onNavigate }: HeroProps) {
     >
       <div className="grid items-center gap-10 md:grid-cols-12">
         <div className="space-y-6 md:col-span-7">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-sm font-medium text-[var(--muted)]">
-            <span className="flex items-center gap-1" aria-hidden="true">
-              <span className="h-2 w-2 rounded-full bg-[var(--g-blue)]" />
-              <span className="h-2 w-2 rounded-full bg-[var(--g-red)]" />
-              <span className="h-2 w-2 rounded-full bg-[var(--g-yellow)]" />
-              <span className="h-2 w-2 rounded-full bg-[var(--g-green)]" />
-            </span>
-            <span>{t.badge.simulated}</span>
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="h-2 w-6 rounded-full bg-[var(--g-blue)]" />
+            <span className="h-2 w-2 rounded-full bg-[var(--g-red)]" />
+            <span className="h-2 w-2 rounded-full bg-[var(--g-yellow)]" />
+            <span className="h-2 w-2 rounded-full bg-[var(--g-green)]" />
           </div>
 
           <h1

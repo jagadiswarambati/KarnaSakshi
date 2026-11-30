@@ -1,4 +1,3 @@
-import { Suspense, lazy } from 'react';
 import { LazyMotion, domAnimation } from 'motion/react';
 import * as m from 'motion/react-m';
 import { Badge } from './components/Badge.tsx';
@@ -12,11 +11,10 @@ import { SettingsProvider, useSettings } from './engine/settings.tsx';
 import { getCatalogue } from './i18n/index.ts';
 import { IntroOverlay } from './motion/IntroOverlay.tsx';
 import { HomePage } from './pages/HomePage.tsx';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage.tsx';
+import TermsPage from './pages/TermsPage.tsx';
 import { useRoute, type AppRoute } from './router.ts';
 import { BackgroundHost } from './three/BackgroundHost.tsx';
-
-const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage.tsx'));
-const TermsPage = lazy(() => import('./pages/TermsPage.tsx'));
 
 function RouteErrorFallback({
   t,
@@ -69,18 +67,14 @@ function AppShell() {
     if (route === '/privacy') {
       return (
         <ErrorBoundary fallback={<RouteErrorFallback t={t} lang={lang} onNavigate={navigate} />}>
-          <Suspense fallback={<div className="min-h-[60vh]" />}>
-            <PrivacyPolicyPage t={t} lang={lang} onNavigate={navigate} />
-          </Suspense>
+          <PrivacyPolicyPage t={t} lang={lang} onNavigate={navigate} />
         </ErrorBoundary>
       );
     }
     if (route === '/terms') {
       return (
         <ErrorBoundary fallback={<RouteErrorFallback t={t} lang={lang} onNavigate={navigate} />}>
-          <Suspense fallback={<div className="min-h-[60vh]" />}>
-            <TermsPage t={t} lang={lang} onNavigate={navigate} />
-          </Suspense>
+          <TermsPage t={t} lang={lang} onNavigate={navigate} />
         </ErrorBoundary>
       );
     }

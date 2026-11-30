@@ -47,10 +47,11 @@ h1, h2, h3, .font-display {
   line-height: var(--lh-hi-display);
 }
 
-/* Always keep a 3 px focus ring in --focus with 2 px offset */
+/* Always keep a crisp 3 px focus ring in --focus with 2 px offset */
 :focus-visible {
   outline: 3px solid var(--focus) !important;
   outline-offset: 2px !important;
+  transition-property: color, background-color, border-color, transform !important;
 }
 
 /* Skip links: off-screen until keyboard focus */

@@ -31,7 +31,7 @@ interface DemoPageProps {
 /**
  * Voice-first Live Demo (/demo) wired through src/engine/runner.ts and src/logic/interpret.js.
  */
-export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
+export function DemoPage({ t, lang }: Omit<DemoPageProps, 'onNavigate'> & { onNavigate?: (to: AppRoute) => void }) {
   const ctrl = useDemoController(t);
   const announce = useAnnounce();
   const [typedInput, setTypedInput] = useState('');
@@ -100,16 +100,6 @@ export function DemoPage({ t, lang, onNavigate }: DemoPageProps) {
             <HelpCircle size={16} aria-hidden="true" />
             <span>{t.shortcuts.openLabel}</span>
           </button>
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/');
-            }}
-            className="inline-flex min-h-12 items-center rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-medium text-[var(--text)] no-underline hover:bg-[var(--surface)]"
-          >
-            {t.nav.home}
-          </a>
         </div>
       </div>
 
